@@ -1,8 +1,10 @@
-
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class GrindingDetector : MonoBehaviour
 {
+    private const float CompletionProgress = 2f;
+
     public Transform grindingTip;
     public SphereCollider grindingZone;
     public MortarTrigger mortarTrigger;
@@ -11,105 +13,76 @@ public class GrindingDetector : MonoBehaviour
     public GameObject originalHerb;
 
     [Header("Grinding Settings")]
-    public float grindingProgress = 0f;
-    public float requiredDistance = 2f;
-    public float minStrokeDistance = 0.03f;
+    [Range(0f, CompletionProgress)] public float grindingProgress;
+    [Tooltip("Effective horizontal distance in meters per point of grinding progress.")]
+    [Min(0.001f)] public float requiredDistance = 0.35f;
 
-    private bool wasInside = false;
-    private bool hasLastPosition = false;
-    private bool isGrindingComplete = false;
+    [FormerlySerializedAs("minStrokeDistance")]
+    [Min(0.0001f)] public float minMovementDistance = 0.002f;
 
-    private float lastX;
-    private float strokeDistance = 0f;
-    private int strokeDirection = 0;
+    [Min(0f)] public float zoneTolerance = 0.015f;
 
-    void Update()
+    private bool hasLastPosition;
+    private bool isGrindingComplete;
+    private Vector2 lastPosition;
+
+    private void Update()
     {
-        if (grindingTip == null || grindingZone == null)
-            return;
-
-        Vector3 center = grindingZone.transform.TransformPoint(
-            grindingZone.center
-        );
-
-        float radius = grindingZone.radius *
-            Mathf.Max(
-                grindingZone.transform.lossyScale.x,
-                grindingZone.transform.lossyScale.y,
-                grindingZone.transform.lossyScale.z
-            );
-
-        bool isInside = Vector3.Distance(
-            grindingTip.position, center
-        ) <= radius;
-
-        if (isInside && !wasInside)
-            Debug.Log("研磨棒底端進入研磨區！");
-
-        if (!isInside && wasInside)
-            Debug.Log("研磨棒底端離開研磨區！");
-
-        // 只有碗內有草藥，才能累積研磨進度
-        if (isInside && !isGrindingComplete &&
-            mortarTrigger != null && mortarTrigger.hasHerb)
-        {
-            float currentX = grindingTip.position.x;
-
-            if (hasLastPosition)
-            {
-                float movement = currentX - lastX;
-
-                if (Mathf.Abs(movement) > 0.001f)
-                {
-                    int direction = movement > 0 ? 1 : -1;
-
-                    if (strokeDirection == 0)
-                        strokeDirection = direction;
-
-                    if (direction == strokeDirection)
-                    {
-                        strokeDistance += Mathf.Abs(movement);
-                    }
-                    else
-                    {
-                        if (strokeDistance >= minStrokeDistance)
-                        {
-                            grindingProgress += strokeDistance;
-
-                            Debug.Log("研磨進度：" + grindingProgress);
-
-                            if (grindingProgress >= requiredDistance &&
-                                !isGrindingComplete)
-                            {
-                                isGrindingComplete = true;
-                                grindingProgress = requiredDistance;
-
-                                Debug.Log("研磨完成！");
-
-                                if (groundHerb != null)
-                                    groundHerb.SetActive(true);
-
-                                if (originalHerb != null)
-                                    originalHerb.SetActive(false);
-                            }
-                        }
-
-                        strokeDirection = direction;
-                        strokeDistance = Mathf.Abs(movement);
-                    }
-                }
-            }
-
-            lastX = currentX;
-            hasLastPosition = true;
-        }
-        else
+        if (isGrindingComplete || mortarTrigger == null || !mortarTrigger.hasHerb ||
+            grindingTip == null || grindingZone == null || !IsInGrindingZone(grindingTip.position))
         {
             hasLastPosition = false;
-            strokeDistance = 0f;
-            strokeDirection = 0;
+            return;
         }
 
-        wasInside = isInside;
+        Vector3 tip = grindingTip.position;
+        Vector2 position = new Vector2(tip.x, tip.z);
+        if (!hasLastPosition)
+        {
+            lastPosition = position;
+            hasLastPosition = true;
+            return;
+        }
+
+        // Keep the last accepted sample so small, steady movements can cross the dead zone.
+        Vector2 movement = position - lastPosition;
+        if (movement.sqrMagnitude < minMovementDistance * minMovementDistance)
+            return;
+
+        lastPosition = position;
+        float previousProgress = grindingProgress;
+        grindingProgress = Mathf.Min(CompletionProgress, grindingProgress + movement.magnitude / requiredDistance);
+
+        if (grindingProgress >= CompletionProgress)
+        {
+            CompleteGrinding();
+        }
+        else if (Mathf.FloorToInt(grindingProgress * 10f) > Mathf.FloorToInt(previousProgress * 10f))
+        {
+            Debug.Log("研磨進度：" + grindingProgress.ToString("0.00"));
+        }
+    }
+
+    private bool IsInGrindingZone(Vector3 position)
+    {
+        Transform zone = grindingZone.transform;
+        Vector3 center = zone.TransformPoint(grindingZone.center);
+        Vector3 scale = zone.lossyScale;
+        float radius = grindingZone.radius * Mathf.Max(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z));
+        radius += zoneTolerance;
+        return (position - center).sqrMagnitude <= radius * radius;
+    }
+
+    private void CompleteGrinding()
+    {
+        isGrindingComplete = true;
+
+        if (originalHerb != null)
+            originalHerb.SetActive(false);
+
+        if (groundHerb != null)
+            groundHerb.SetActive(true);
+
+        Debug.Log("研磨完成！");
     }
 }
