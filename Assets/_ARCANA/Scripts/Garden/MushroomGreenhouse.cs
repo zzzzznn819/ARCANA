@@ -38,11 +38,20 @@ public sealed class MushroomGreenhouse : MonoBehaviour
         private IXRSelectInteractor hand;
         private Quaternion previous;
         private bool sampled;
+        private Vector2 previousRadial;
+        private bool hadRadial;
         private Quaternion rest;
 
         public void Bind()
         {
             rest = wheel.localRotation;
+            // Direct interactors need a physics body for their overlap callbacks.
+            if (!target.TryGetComponent<Rigidbody>(out var body))
+            {
+                body = target.gameObject.AddComponent<Rigidbody>();
+                body.isKinematic = true;
+                body.useGravity = false;
+            }
             target.selectEntered.AddListener(Begin);
             target.selectExited.AddListener(End);
         }
@@ -58,6 +67,7 @@ public sealed class MushroomGreenhouse : MonoBehaviour
         {
             hand = args.interactorObject;
             sampled = false;
+            hadRadial = false;
         }
 
         private void End(SelectExitEventArgs args)
@@ -69,7 +79,25 @@ public sealed class MushroomGreenhouse : MonoBehaviour
         {
             if (hand == null || hand is UnityEngine.Object obj && !obj)
                 return 0f;
-            var orientation = hand.GetAttachTransform(target).rotation;
+            var attach = hand.GetAttachTransform(target);
+            if (!attach) return 0f;
+            var orientation = attach.rotation;
+            var frame = target.transform;
+            var point = attach.position;
+            if (hand is XRRayInteractor ray && ray.rayOriginTransform)
+            {
+                var origin = ray.rayOriginTransform;
+                var plane = new Plane(frame.forward, frame.position);
+                var aim = new Ray(origin.position, origin.forward);
+                if (plane.Raycast(aim, out float distance)) point = aim.GetPoint(distance);
+            }
+            var local = frame.InverseTransformPoint(point);
+            var radial = new Vector2(local.x, local.y);
+            bool hasRadial = radial.sqrMagnitude >= .000625f &&
+                radial.sqrMagnitude <= .0324f && Mathf.Abs(local.z) <= .18f;
+            float sweep = hadRadial && hasRadial ? -Vector2.SignedAngle(previousRadial, radial) : 0f;
+            previousRadial = radial;
+            hadRadial = hasRadial;
             var delta = orientation * Quaternion.Inverse(previous);
             previous = orientation;
             if (!sampled)
@@ -79,8 +107,11 @@ public sealed class MushroomGreenhouse : MonoBehaviour
             }
 
             // Project the controller's incremental twist onto the dial's face axis.
-            float axis = Vector3.Dot(new Vector3(delta.x, delta.y, delta.z), -wheel.forward);
-            return Mathf.DeltaAngle(0, 2f * Mathf.Atan2(axis, delta.w) * Mathf.Rad2Deg);
+            float axis = Vector3.Dot(new Vector3(delta.x, delta.y, delta.z), -frame.forward);
+            float twist = Mathf.DeltaAngle(0, 2f * Mathf.Atan2(axis, delta.w) * Mathf.Rad2Deg);
+            // Use the stronger gesture without double-counting a combined wrist and hand movement.
+            if (Mathf.Abs(sweep) <= 35f && Mathf.Abs(sweep) > Mathf.Abs(twist)) return sweep;
+            return twist;
         }
 
         public void Show(float normalized) =>
