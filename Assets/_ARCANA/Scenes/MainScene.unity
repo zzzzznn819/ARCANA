@@ -1183,7 +1183,12 @@ PrefabInstance:
       value: CounterSpace
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 7285032744222139868, guid: 7100af98d2e71f34382d23b48872b515, type: 3}
+    - {fileID: 893486393424322865, guid: 7100af98d2e71f34382d23b48872b515, type: 3}
+    - {fileID: 7108907909664010277, guid: 7100af98d2e71f34382d23b48872b515, type: 3}
+    - {fileID: 7113650659711187090, guid: 7100af98d2e71f34382d23b48872b515, type: 3}
+    - {fileID: 1034322099653449328, guid: 7100af98d2e71f34382d23b48872b515, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7100af98d2e71f34382d23b48872b515, type: 3}
