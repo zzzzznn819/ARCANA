@@ -21,6 +21,9 @@ public sealed class B1KnifeCutting : MonoBehaviour
     [SerializeField, Range(0f, 1f)] private float cutVolume = .66f;
     [SerializeField, Range(0f, .15f)] private float cutPitchVariation = .045f;
 
+    private float stationScale;
+    private void Awake() => stationScale = WorkshopScale.Factor(this);
+
     private ProcessingHerb currentHerb;
     private readonly Vector3[] previousBlade = new Vector3[BladeSamples];
     private bool armed;
@@ -63,8 +66,8 @@ public sealed class B1KnifeCutting : MonoBehaviour
         Vector3 tip = BladeInHerbAxes(bladeTip);
         Vector3 size = currentHerb.SeatedVisualSize;
         var halfSize = new Vector2(size.x * 0.5f + footprintPadding, size.z * 0.5f + footprintPadding);
-        float cutHeight = Mathf.Max(minimumCutHeight, Mathf.Min(size.y * 0.75f, 0.05f));
-        float resetHeight = Mathf.Max(liftHeight, cutHeight + 0.01f);
+        float cutHeight = Mathf.Max(minimumCutHeight, Mathf.Min(size.y * 0.75f, 0.05f * stationScale));
+        float resetHeight = Mathf.Max(liftHeight, cutHeight + 0.01f * stationScale);
         bool cut = false;
 
         for (int i = 0; i < previousBlade.Length; i++)

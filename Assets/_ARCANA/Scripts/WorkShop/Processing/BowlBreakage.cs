@@ -31,6 +31,7 @@ public sealed class BowlBreakage : MonoBehaviour
         body = GetComponent<Rigidbody>();
         grab = GetComponent<XRGrabInteractable>();
         bowl = GetComponent<ProcessingBowl>();
+        scatterStrength *= WorkshopScale.Factor(this);
     }
 
     private void OnCollisionEnter(Collision collision)

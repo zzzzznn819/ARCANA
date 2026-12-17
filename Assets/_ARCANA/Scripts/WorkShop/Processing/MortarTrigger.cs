@@ -26,7 +26,13 @@ public class MortarTrigger : MonoBehaviour
     public ProcessingHerb ActiveHerb { get; private set; }
     public bool hasHerb => ActiveHerb != null && ActiveHerb.gameObject.activeInHierarchy;
 
-    private void Awake() => mortarZone = GetComponent<SphereCollider>();
+    private float stationScale;
+
+    private void Awake()
+    {
+        mortarZone = GetComponent<SphereCollider>();
+        stationScale = WorkshopScale.Factor(this);
+    }
     private void OnEnable()
     {
         ProcessingHerb.PlacementRequested += TryPlace;
@@ -53,9 +59,9 @@ public class MortarTrigger : MonoBehaviour
 
     private bool TryGetCavitySurface(Bounds bowl, Vector3 sample, out RaycastHit hit)
     {
-        var start = new Vector3(sample.x, bowl.max.y + BowlClearance, sample.z);
-        return mortarSurface.Raycast(new Ray(start, Vector3.down), out hit, bowl.size.y + 2f * BowlClearance) &&
-               hit.point.y < bowl.max.y - RimClearance;
+        var start = new Vector3(sample.x, bowl.max.y + BowlClearance * stationScale, sample.z);
+        return mortarSurface.Raycast(new Ray(start, Vector3.down), out hit, bowl.size.y + 2f * BowlClearance * stationScale) &&
+               hit.point.y < bowl.max.y - RimClearance * stationScale;
     }
 
     public bool IsInGrindingCavity(Vector3 tip, float tolerance)
@@ -66,7 +72,7 @@ public class MortarTrigger : MonoBehaviour
         Bounds bowl = mortarSurface.bounds;
         return tip.y <= bowl.max.y + tolerance &&
                TryGetCavitySurface(bowl, tip, out RaycastHit surface) &&
-               surface.point.y <= seatedFloorHeight + CavityFloorRise &&
+               surface.point.y <= seatedFloorHeight + CavityFloorRise * stationScale &&
                tip.y >= surface.point.y - tolerance;
     }
 
@@ -74,23 +80,23 @@ public class MortarTrigger : MonoBehaviour
     {
         floor = default;
         // Use the visible herb's footprint and the bowl's inner surface, not the oversized grab box.
-        return releaseBounds.min.y <= bowl.max.y + ReleaseHeightAboveRim &&
+        return releaseBounds.min.y <= bowl.max.y + ReleaseHeightAboveRim * stationScale &&
                TryGetCavitySurface(bowl, bowl.center, out floor) &&
                TryGetCavitySurface(bowl, releaseBounds.center, out RaycastHit surface) &&
-               surface.point.y <= floor.point.y + CavityFloorRise &&
-               releaseBounds.max.y >= surface.point.y - ReleaseFloorTolerance;
+               surface.point.y <= floor.point.y + CavityFloorRise * stationScale &&
+               releaseBounds.max.y >= surface.point.y - ReleaseFloorTolerance * stationScale;
     }
 
     private bool TryGetIngredientFloor(Bounds bowl, ProcessingHerb herb, Bounds bounds, out RaycastHit floor)
     {
         floor = default;
-        if (bounds.min.y > bowl.max.y + ReleaseHeightAboveRim ||
+        if (bounds.min.y > bowl.max.y + ReleaseHeightAboveRim * stationScale ||
             !TryGetCavitySurface(bowl, bowl.center, out floor))
             return false;
 
         // The opening is wider than the flat area used to seat the ingredient and grind it.
         if (TryGetCavitySurface(bowl, bounds.center, out var underCenter) &&
-            bounds.max.y >= underCenter.point.y - ReleaseFloorTolerance)
+            bounds.max.y >= underCenter.point.y - ReleaseFloorTolerance * stationScale)
             return true;
 
         // A long ingredient may reach the inner opening even when its center is past the rim.
@@ -100,27 +106,27 @@ public class MortarTrigger : MonoBehaviour
         var offset = new Vector2(contact.x - probe.x, contact.z - probe.z);
         return offset.sqrMagnitude <= innerRadius * innerRadius &&
                TryGetCavitySurface(bowl, contact, out var surface) &&
-               bounds.max.y >= surface.point.y - ReleaseFloorTolerance;
+               bounds.max.y >= surface.point.y - ReleaseFloorTolerance * stationScale;
     }
 
     private float GetSeatingRadius(Bounds bowl, Vector3 floor)
     {
         float limit = Mathf.Min(bowl.extents.x, bowl.extents.z);
         float supportedRadius = 0f;
-        for (float radius = SeatingRingStep; radius < limit; radius += SeatingRingStep)
+        for (float radius = SeatingRingStep * stationScale; radius < limit; radius += SeatingRingStep * stationScale)
         {
             for (int i = 0; i < SeatingSamples; i++)
             {
                 float angle = i * (2f * Mathf.PI / SeatingSamples);
                 var sample = floor + radius * new Vector3(Mathf.Cos(angle), 0f, Mathf.Sin(angle));
                 if (!TryGetCavitySurface(bowl, sample, out RaycastHit surface) ||
-                    surface.point.y > floor.y + SeatingFloorRise)
-                    return Mathf.Max(0f, supportedRadius - BowlClearance);
+                    surface.point.y > floor.y + SeatingFloorRise * stationScale)
+                    return Mathf.Max(0f, supportedRadius - BowlClearance * stationScale);
             }
             supportedRadius = radius;
         }
 
-        return Mathf.Max(0f, supportedRadius - BowlClearance);
+        return Mathf.Max(0f, supportedRadius - BowlClearance * stationScale);
     }
 
     private void TryPlace(ProcessingHerb herb, Bounds releaseBounds, Collider surface)
@@ -141,12 +147,12 @@ public class MortarTrigger : MonoBehaviour
         Quaternion rotation = Quaternion.Euler(0f, mortarSurface.transform.eulerAngles.y, 0f);
         var ingredient = herb.GetComponent<B1Ingredient>();
         Quaternion pose = ingredient != null && ingredient.Kind != B1IngredientKind.Herb ? ingredient.BoardPose : Quaternion.identity;
-        if (!herb.TrySeat(mortarSurface.transform, floor.point + Vector3.up * BowlClearance, rotation, seatRadius, pose))
+        if (!herb.TrySeat(mortarSurface.transform, floor.point + Vector3.up * BowlClearance * stationScale, rotation, seatRadius, pose))
             return;
 
         seatedFloorHeight = floor.point.y;
         ActiveHerb = herb;
-        SeatPosition = floor.point + Vector3.up * BowlClearance;
+        SeatPosition = floor.point + Vector3.up * BowlClearance * stationScale;
         SeatRadius = seatRadius;
         if (feedback != null)
             feedback.Show(new Vector3(bowl.center.x, bowl.max.y, bowl.center.z) + feedbackOffset);

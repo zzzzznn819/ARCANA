@@ -35,10 +35,12 @@ public sealed class GrindingPresentation : MonoBehaviour
         tint = settings == null ? new Color(.54f, .84f, 1f) : settings.CutColor;
         shape = settings == null ? Vector3.one : settings.GrindFragmentScale;
         seat = position;
-        radius = seatingRadius;
+        float scale = WorkshopScale.Factor(this);
+        radius = seatingRadius / scale;
         preview = new GameObject(kind == B1IngredientKind.Other ? "Grinding ingredient" :
             UsesChunks ? "Crushing mushroom" : "Grinding herb");
         preview.transform.SetPositionAndRotation(seat, Quaternion.identity);
+        preview.transform.localScale = Vector3.one * scale;
         pieces = new Transform[UsesChunks ? mushroomCrumbCount : HerbGrainCount];
 
         for (int i = 0; i < pieces.Length; i++)
@@ -72,7 +74,7 @@ public sealed class GrindingPresentation : MonoBehaviour
             powder.localScale = PowderScale() * Mathf.Lerp(.25f, 1f, powderAmount);
         }
 
-        Vector3 pressure = Vector3.ClampMagnitude(new Vector3(stroke.x, 0f, stroke.y), .028f);
+        Vector3 pressure = Vector3.ClampMagnitude(new Vector3(stroke.x, 0f, stroke.y) / preview.transform.localScale.x, .028f);
         for (int i = 0; i < pieces.Length; i++)
         {
             Transform piece = pieces[i];
@@ -113,6 +115,7 @@ public sealed class GrindingPresentation : MonoBehaviour
         Sample(1f, Vector2.zero);
         var result = Instantiate(resultPrefab, seat, Quaternion.identity);
         GameObject visual = UsesChunks ? BakeMushroomPile(result) : CreatePowder(result.transform);
+        visual.transform.localScale *= preview.transform.localScale.x;
         ApplyTint(visual);
         string id = kind == B1IngredientKind.Other ? sourceId + "_unclassified" :
             UsesChunks ? "spoiled_material" : sourceId + "_ground";

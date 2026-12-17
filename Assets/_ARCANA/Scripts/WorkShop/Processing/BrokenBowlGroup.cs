@@ -77,7 +77,7 @@ public sealed class BrokenBowlGroup : MonoBehaviour
                 Landing = new Pose(floorPoint, Quaternion.Euler(80f + 30f * Mathf.Sin(i * 2.7f),
                     radialAngle * Mathf.Rad2Deg + i * 31f, 17f * Mathf.Cos(i * 2.3f))),
                 FloorPoint = floorPoint,
-                Hop = .026f + .016f * Mathf.Abs(Mathf.Sin(i * 1.9f))
+                Hop = (.026f + .016f * Mathf.Abs(Mathf.Sin(i * 1.9f))) * Mathf.Abs(bowl.lossyScale.x)
             };
             fragment.Landing.position = SeatOnFloor(fragment, fragment.Landing.position, fragment.Landing.rotation);
             child.transform.SetPositionAndRotation(fragment.Impact.position, fragment.Impact.rotation);

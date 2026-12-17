@@ -33,6 +33,8 @@ public sealed class B1HerbCutVisuals : MonoBehaviour
             slice.localScale *= .8f;
             slice.localRotation = Quaternion.Euler(74f + i % 3 * 5f, i * 51f, 0f);
         }
+        // The detached result no longer inherits the station's animation scale.
+        copy.transform.localScale *= WorkshopScale.Factor(this);
         Tint(copy, tint);
         return copy;
     }

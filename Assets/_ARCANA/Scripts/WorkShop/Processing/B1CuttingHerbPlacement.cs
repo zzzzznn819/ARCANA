@@ -43,7 +43,7 @@ public sealed class B1CuttingHerbPlacement : MonoBehaviour
         if (result.gameObject.scene != gameObject.scene || !boardSurface.enabled || !IsOverBoard(bounds))
             return false;
 
-        CleanupManager.RejectContamination(feedback, SeatPosition + snapPoint.up * .09f);
+        CleanupManager.RejectContamination(feedback, SeatPosition + snapPoint.up * (.09f * WorkshopScale.Factor(this)));
         return true;
     }
 
@@ -81,7 +81,7 @@ public sealed class B1CuttingHerbPlacement : MonoBehaviour
         presentation = visuals;
         presentation.ResetPresentation();
         if (feedback != null)
-            feedback.Show(SeatPosition + board.up * 0.09f);
+            feedback.Show(SeatPosition + board.up * (.09f * WorkshopScale.Factor(this)));
     }
 
     private bool IsOverBoard(Bounds bounds)
@@ -119,7 +119,7 @@ public sealed class B1CuttingHerbPlacement : MonoBehaviour
         presentation.gameObject.SetActive(false);
         ActiveHerb.gameObject.SetActive(false);
         if (feedback != null && result.MaterialKind != ProcessingMaterialKind.Unclassified)
-            feedback.ShowCompletion(SeatPosition + snapPoint.up * .09f, result.IsRecipeIngredient);
+            feedback.ShowCompletion(SeatPosition + snapPoint.up * (.09f * WorkshopScale.Factor(this)), result.IsRecipeIngredient);
     }
 
     private bool ResultOnBoard()

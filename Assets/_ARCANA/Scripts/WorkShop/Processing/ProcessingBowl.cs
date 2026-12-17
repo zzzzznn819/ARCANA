@@ -82,7 +82,7 @@ public sealed class ProcessingBowl : MonoBehaviour, IProcessingResultReceiver
             Vector3 exit = transform.TransformPoint(new Vector3(0f, .13f, 0f));
             for (int i = contents.Count - 1; i >= 0; i--)
             {
-                Vector3 spread = transform.right * (.013f * (i % 5 - 2)) + transform.forward * (.012f * (i / 5));
+                Vector3 spread = transform.TransformVector(.013f * (i % 5 - 2), 0f, .012f * (i / 5));
                 if (contents[i] == null || contents[i].PourFrom(this, exit + spread, transform.up * .32f + spread * 3f, fallBeforeReturn))
                     contents.RemoveAt(i);
             }

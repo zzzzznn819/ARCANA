@@ -41,7 +41,7 @@ public sealed class BowlStack : XRSimpleInteractable
             return;
 
         Transform handAttach = hand.GetAttachTransform(this);
-        XRGrabInteractable bowl = Instantiate(bowlPrefab, handAttach.position, handAttach.rotation);
+        XRGrabInteractable bowl = WorkshopScale.Dispense(this, bowlPrefab, handAttach);
         bowl.name = bowlPrefab.name;
         Transform bowlAttach = bowl.GetAttachTransform(hand);
         Quaternion attachRotation = Quaternion.Inverse(bowl.transform.rotation) * bowlAttach.rotation;

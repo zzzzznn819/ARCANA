@@ -36,7 +36,11 @@ public sealed class ProcessingPlacementFeedback : MonoBehaviour
 
     private void Awake()
     {
+        float scale = WorkshopScale.Factor(this);
         line = GetComponent<LineRenderer>();
+        line.widthMultiplier *= scale;
+        symbolSize *= scale;
+        messageHeight *= scale;
         line.useWorldSpace = true;
         line.positionCount = CheckPoints.Length;
         accepted = line.startColor;
@@ -44,12 +48,13 @@ public sealed class ProcessingPlacementFeedback : MonoBehaviour
         if (resultMessage != null)
         {
             resultMessage.transform.SetParent(null, false);
-            resultMessage.transform.localScale = Vector3.one;
+            resultMessage.transform.localScale = Vector3.one * scale;
             resultMessage.gameObject.SetActive(false);
         }
         if (crossStroke != null)
         {
             crossStroke.useWorldSpace = true;
+            crossStroke.widthMultiplier *= scale;
             crossStroke.positionCount = CrossPoints.Length;
             crossStroke.enabled = false;
         }
@@ -108,7 +113,7 @@ public sealed class ProcessingPlacementFeedback : MonoBehaviour
             workshopNotice.anchor = TextAnchor.MiddleCenter;
             workshopNotice.alignment = TextAlignment.Center;
             workshopNotice.fontSize = 48;
-            workshopNotice.characterSize = .0036f;
+            workshopNotice.characterSize = .0036f * WorkshopScale.Factor(this);
         }
         workshopNotice.font = font;
         workshopNotice.GetComponent<MeshRenderer>().sharedMaterial = material;

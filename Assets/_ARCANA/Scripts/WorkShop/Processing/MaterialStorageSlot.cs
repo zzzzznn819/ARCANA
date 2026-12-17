@@ -110,7 +110,7 @@ public sealed class MaterialStorageSlot : XRSimpleInteractable
             return;
 
         Transform attach = hand.GetAttachTransform(this);
-        var instance = Instantiate(ingredientPrefab, attach.position, attach.rotation);
+        var instance = WorkshopScale.Dispense(this, ingredientPrefab, attach);
         var ray = hand as XRRayInteractor;
         bool force = ray != null && ray.useForceGrab;
         try

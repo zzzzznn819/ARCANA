@@ -58,7 +58,7 @@ namespace Arcana.Brewing
             // State Change (XRI Starter Assets) retains this selection until Grip
             // is released. Releasing Trigger alone leaves the new bottle in hand.
             var grip = hand.GetAttachTransform(null);
-            var bottle = Instantiate(bottlePrefab, grip.position, grip.rotation);
+            var bottle = WorkshopScale.Dispense(this, bottlePrefab, grip);
             if (interactionManager.IsSelectPossible(hand, bottle))
                 interactionManager.SelectEnter((IXRSelectInteractor)hand, bottle);
 
