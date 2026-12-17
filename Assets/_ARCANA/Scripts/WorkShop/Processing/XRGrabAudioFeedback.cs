@@ -192,6 +192,8 @@ public sealed class XRGrabAudioFeedback : MonoBehaviour
         foreach (var entry in categoryOverrides)
             if (entry.item == grab)
                 return entry.category;
+        if (grab.TryGetComponent<WorkshopStationTool>(out var stationTool))
+            return stationTool.AudioCategory;
         if (grab.TryGetComponent<BrokenBowlGroup>(out _))
             return AudioCategory.CeramicShards;
         if (grab.TryGetComponent<ProcessingBowl>(out _))

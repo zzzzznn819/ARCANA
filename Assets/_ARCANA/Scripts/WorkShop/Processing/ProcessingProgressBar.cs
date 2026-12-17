@@ -15,7 +15,9 @@ public sealed class ProcessingProgressBar : MonoBehaviour
 
     [SerializeField] private GrindingDetector grinding;
     [SerializeField] private B1KnifeCutting cutting;
-    [Tooltip("World-space offset in meters from the ingredient seat.")]
+    [Tooltip("Optional station frame that rotates the offset. With no frame, the offset is in world space.")]
+    [SerializeField] private Transform offsetFrame;
+    [Tooltip("Offset in meters from the ingredient seat.")]
     [SerializeField] private Vector3 uiPositionOffset = new Vector3(0f, .23f, -.19f);
     [Tooltip("World meters per UI unit.")]
     [SerializeField, Min(.0001f)] private float uiScale = .0011f;
@@ -27,6 +29,7 @@ public sealed class ProcessingProgressBar : MonoBehaviour
 
     private Canvas canvas;
     private CanvasGroup opacity;
+    private GameObject worldCanvasRoot;
     private Image[] tracks;
     private Image[] fills;
     private float innerWidth;
@@ -39,12 +42,20 @@ public sealed class ProcessingProgressBar : MonoBehaviour
     {
         canvas = GetComponent<Canvas>();
         opacity = GetComponent<CanvasGroup>();
+        if (offsetFrame != null)
+        {
+            canvas.enabled = false;
+            worldCanvasRoot = new GameObject(name + " Canvas", typeof(RectTransform), typeof(Canvas), typeof(CanvasGroup));
+            UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(worldCanvasRoot, gameObject.scene);
+            canvas = worldCanvasRoot.GetComponent<Canvas>();
+            opacity = worldCanvasRoot.GetComponent<CanvasGroup>();
+        }
         canvas.renderMode = RenderMode.WorldSpace;
         opacity.interactable = false;
         opacity.blocksRaycasts = false;
         canvas.enabled = false;
 
-        var root = (RectTransform)transform;
+        var root = (RectTransform)canvas.transform;
         root.sizeDelta = new Vector2(Width, Height);
         int count = cutting != null ? B1KnifeCutting.RequiredCuts : 1;
         tracks = new Image[count];
@@ -75,6 +86,12 @@ public sealed class ProcessingProgressBar : MonoBehaviour
     }
 
     private void OnDisable() => Hide();
+
+    private void OnDestroy()
+    {
+        if (worldCanvasRoot != null)
+            Destroy(worldCanvasRoot);
+    }
 
     private void LateUpdate()
     {
@@ -140,15 +157,17 @@ public sealed class ProcessingProgressBar : MonoBehaviour
         else if (completionTime >= 0f)
             cuts = B1KnifeCutting.RequiredCuts;
 
-        transform.position = (useBoard ? board.SeatPosition : mortar.SeatPosition) + uiPositionOffset;
+        Transform display = canvas.transform;
+        Vector3 offset = offsetFrame != null ? offsetFrame.TransformDirection(uiPositionOffset) : uiPositionOffset;
+        display.position = (useBoard ? board.SeatPosition : mortar.SeatPosition) + offset;
         Camera viewer = Camera.main;
         if (viewer != null)
         {
-            Vector3 facing = transform.position - viewer.transform.position;
+            Vector3 facing = display.position - viewer.transform.position;
             if (facing.sqrMagnitude > .0001f)
-                transform.rotation = Quaternion.LookRotation(facing, viewer.transform.up);
+                display.rotation = Quaternion.LookRotation(facing, viewer.transform.up);
         }
-        transform.localScale = Vector3.one * uiScale;
+        display.localScale = Vector3.one * uiScale;
         opacity.alpha = alpha;
         for (int i = 0; i < fills.Length; i++)
         {
