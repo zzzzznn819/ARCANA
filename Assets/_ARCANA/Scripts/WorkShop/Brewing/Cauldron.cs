@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using Arcana.Brewing;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit;
 
 [DefaultExecutionOrder(100)]
@@ -23,6 +24,17 @@ public class Cauldron : MonoBehaviour
     [SerializeField] private TMP_Text status;
     [Tooltip("Return these scene ingredients to the table after each batch.")]
     [SerializeField] private Ingredient[] reusableIngredients;
+
+    [Header("World space progress")]
+    [SerializeField] private GameObject progressBar;
+    [SerializeField] private Image progressFill;
+
+    [Header("Brewing sounds")]
+    [SerializeField] private AudioSource effectSource;
+    [SerializeField] private AudioSource stirringSource;
+    [SerializeField] private AudioClip splashClip;
+    [SerializeField] private AudioClip stirringClip;
+    [SerializeField] private AudioClip chimeClip;
 
     public BrewState State { get; private set; }
     public PotionRecipe CurrentRecipe { get; private set; }
@@ -59,6 +71,7 @@ public class Cauldron : MonoBehaviour
         }
 
         ingredients.Add(item.itemID);
+        PlayEffect(splashClip);
         if (supplies.ContainsKey(item))
         {
             consumed.Add(item);
@@ -103,13 +116,55 @@ public class Cauldron : MonoBehaviour
         bool moving = State != BrewState.ReadyToBottle && IsStirring();
         liquid.Apply(CurrentRecipe.liquidColor, moving);
         if (moving) AdvanceStir();
+        SetStirringSound(moving && State == BrewState.Stirring);
         CheckBottles();
+    }
+
+    private void PlayEffect(AudioClip clip)
+    {
+        if (effectSource != null && clip != null) effectSource.PlayOneShot(clip);
+    }
+
+    private void SetStirringSound(bool moving)
+    {
+        if (stirringSource == null) return;
+        if (!moving || stirringClip == null)
+        {
+            if (stirringSource.isPlaying) stirringSource.Stop();
+            return;
+        }
+        if (stirringSource.isPlaying) return;
+        stirringSource.clip = stirringClip;
+        stirringSource.loop = true;
+        stirringSource.Play();
+    }
+
+    private void ShowProgress(bool visible)
+    {
+        if (progressBar != null) progressBar.SetActive(visible);
+        if (progressFill == null) return;
+        progressFill.fillAmount = 0f;
+        if (visible) progressFill.color = CurrentRecipe.liquidColor;
+    }
+
+    private void OnDisable()
+    {
+        SetStirringSound(false);
+        if (progressBar != null) progressBar.SetActive(false);
+    }
+
+    private void OnEnable()
+    {
+        if (State == BrewState.Stirring && progressBar != null)
+            progressBar.SetActive(true);
     }
 
     private void AdvanceStir()
     {
+        if (State == BrewState.Preview) ShowProgress(true);
         State = BrewState.Stirring;
         StirSeconds = Mathf.Min(StirSeconds + Time.deltaTime, stirDuration);
+        if (progressFill != null) progressFill.fillAmount = StirSeconds / stirDuration;
         int tenths = Mathf.FloorToInt(StirSeconds * 10f);
         if (displayedTenths != tenths)
         {
@@ -119,7 +174,9 @@ public class Cauldron : MonoBehaviour
 
         if (StirSeconds < stirDuration) return;
         State = BrewState.ReadyToBottle;
+        ShowProgress(false);
         liquid.Boil();
+        PlayEffect(chimeClip);
     }
 
     private bool IsStirring()
@@ -186,6 +243,8 @@ public class Cauldron : MonoBehaviour
         tracking = false;
         StirSeconds = 0f;
         displayedTenths = -1;
+        SetStirringSound(false);
+        ShowProgress(false);
         liquid.Hide();
         status.text = "Add ingredients";
         foreach (var item in consumed)

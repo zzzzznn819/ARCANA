@@ -11,6 +11,10 @@ namespace Arcana.Brewing
         [SerializeField, Min(0.03f)] private float reach = 0.14f;
         [SerializeField, Min(0.005f)] private float snapRadius = 0.028f;
 
+        [Header("Cork sound")]
+        [SerializeField] private AudioSource popSource;
+        [SerializeField] private AudioClip popClip;
+
         private Transform grip;
         private Vector3 offset;
         private Vector3 parked;
@@ -23,17 +27,68 @@ namespace Arcana.Brewing
 
         protected override void OnSelectEntered(SelectEnterEventArgs args)
         {
-            grip = args.interactorObject.GetAttachTransform(this);
-            offset = transform.localPosition - transform.parent.InverseTransformPoint(grip.position);
+            // A remote pull is a single action. Do not tether the stopper to
+            // the ray's distant anchor or let its release push the cork back.
+            if (!IsOpen && args.interactorObject is XRRayInteractor)
+                PopFromRay();
+            else
+            {
+                grip = args.interactorObject.GetAttachTransform(this);
+                offset = transform.localPosition - transform.parent.InverseTransformPoint(grip.position);
+            }
             base.OnSelectEntered(args);
         }
 
         private void LateUpdate()
         {
+            if (!isSelected && !IsOpen)
+                CheckRayTrigger();
+
             if (isSelected && grip != null)
                 FollowGrip();
             else if (IsOpen)
                 transform.localPosition = Vector3.MoveTowards(transform.localPosition, parked, Time.deltaTime);
+        }
+
+        private void CheckRayTrigger()
+        {
+            // In the Starter Assets, Grip selects and Trigger activates.
+            // An unselected object only gets the latter through the hovering ray.
+            foreach (var hover in interactorsHovering)
+            {
+                if (hover is not XRRayInteractor ray || ray.hasSelection || ray.xrController == null ||
+                    !ray.xrController.activateInteractionState.activatedThisFrame)
+                    continue;
+
+                if (ray.TryGetCurrent3DRaycastHit(out var hit) && colliders.Contains(hit.collider))
+                {
+                    PopFromRay();
+                    return;
+                }
+            }
+        }
+
+        private void PopFromRay()
+        {
+            grip = null;
+            Open();
+            transform.localPosition = Vector3.up * clearance;
+            Park(Vector3.right);
+        }
+
+        private void Open()
+        {
+            if (IsOpen) return;
+            IsOpen = true;
+            if (popSource != null && popClip != null)
+                popSource.PlayOneShot(popClip);
+        }
+
+        private void Park(Vector3 side)
+        {
+            if (side.sqrMagnitude < snapRadius * snapRadius)
+                side = Vector3.right;
+            parked = side.normalized * (reach * 0.75f) + Vector3.up * (clearance + 0.012f);
         }
 
         private void FollowGrip()
@@ -47,7 +102,7 @@ namespace Arcana.Brewing
             {
                 transform.localPosition = Vector3.up * Mathf.Min(lift, clearance);
                 if (lift >= clearance)
-                    IsOpen = true;
+                    Open();
                 return;
             }
 
@@ -75,10 +130,7 @@ namespace Arcana.Brewing
             if (IsOpen)
             {
                 // Leave the opening accessible and the stopper within reach.
-                Vector3 side = Vector3.ProjectOnPlane(transform.localPosition, Vector3.up);
-                if (side.sqrMagnitude < snapRadius * snapRadius)
-                    side = Vector3.right;
-                parked = side.normalized * (reach * 0.75f) + Vector3.up * (clearance + 0.012f);
+                Park(Vector3.ProjectOnPlane(transform.localPosition, Vector3.up));
             }
             else
                 transform.localPosition = Vector3.zero;
