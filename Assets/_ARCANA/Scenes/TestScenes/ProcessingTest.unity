@@ -5275,6 +5275,78 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: af5d727be43249d49a82cbe6c96e3eab, type: 3}
+--- !u!114 &2074467870 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 1178791450436251564, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 2074467869}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e0cb9aa70a22847b5925ee5f067c10a9, type: 3}
+  m_Name:
+  m_EditorClassIdentifier:
+--- !u!1001 &193615052
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 390457391174833878, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: origin
+      value:
+      objectReference: {fileID: 2074467870}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -0.15
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.44
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 2.1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7592289120641936301, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7932054180922883641, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
+      propertyPath: m_Name
+      value: BrewingStation
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 189d8799c757e514d80ff721d3ed983c, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -5304,3 +5376,4 @@ SceneRoots:
   - {fileID: 7961842601711}
   - {fileID: 7961842601712}
   - {fileID: 795401990007}
+  - {fileID: 193615052}
