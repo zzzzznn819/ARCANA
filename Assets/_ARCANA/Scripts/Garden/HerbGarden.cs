@@ -64,10 +64,11 @@ public sealed class HerbGarden : MonoBehaviour
 
     private void Start()
     {
-        barBack = Material(Shader.Find("Unlit/Color"), new Color(.10f, .12f, .13f));
-        barGreen = Material(Shader.Find("Unlit/Color"), new Color(.25f, .78f, .36f));
-        barBlue = Material(Shader.Find("Unlit/Color"), new Color(.18f, .64f, 1f));
-        barRed = Material(Shader.Find("Unlit/Color"), new Color(1f, .22f, .15f));
+        var gaugeShader = Resources.Load<Shader>("Garden/WaterGaugeXR");
+        barBack = Material(gaugeShader, new Color(.10f, .12f, .13f));
+        barGreen = Material(gaugeShader, new Color(.25f, .78f, .36f));
+        barBlue = Material(gaugeShader, new Color(.18f, .64f, 1f));
+        barRed = Material(gaugeShader, new Color(1f, .22f, .15f));
         glow = Material(Resources.Load<Shader>("Garden/MushroomHarvestOutline"), new Color(2.5f, 1.4f, .2f));
         IndexSoilMeshes();
         foreach (var plot in plots)
@@ -369,7 +370,8 @@ public sealed class HerbGarden : MonoBehaviour
         plot.gauge = new GameObject("Water amount");
         var t = plot.gauge.transform;
         t.SetParent(plot.anchor, false);
-        t.localPosition = Vector3.up * Mathf.Max(.30f, BoundsOf(plot.visual).size.y + .12f);
+        t.localPosition = Vector3.up * Mathf.Max(.42f, BoundsOf(plot.visual).size.y + .15f);
+        t.localScale = new Vector3(1.25f, 1.9f, 1f);
         Bar(t, "Track", Vector3.zero, new Vector3(.32f,.048f,.014f), barBack);
         var scale = plot.crop.waterRange.y * 1.18f;
         var lo = plot.crop.waterRange.x / scale;
@@ -379,6 +381,7 @@ public sealed class HerbGarden : MonoBehaviour
         plot.fill = Bar(t, "Water received", new Vector3(-.15f,-.010f,-.01f),
             new Vector3(.001f,.016f,.009f), barBlue);
         plot.fillRenderer = plot.fill.GetComponent<MeshRenderer>();
+        UpdateGauge(plot);
     }
 
     private void UpdateGauge(Plot plot)
@@ -388,7 +391,7 @@ public sealed class HerbGarden : MonoBehaviour
         if (cam)
         {
             var away = t.position - cam.transform.position;
-            if (away.sqrMagnitude > .001f) t.rotation = Quaternion.LookRotation(away, Vector3.up);
+            if (away.sqrMagnitude > .001f) t.rotation = Quaternion.LookRotation(away, cam.transform.up);
         }
         float width = .30f * Mathf.Clamp01(plot.water / (plot.crop.waterRange.y * 1.18f));
         plot.fill.localPosition = new Vector3(-.15f + width * .5f, -.010f, -.01f);
@@ -406,13 +409,15 @@ public sealed class HerbGarden : MonoBehaviour
         t.localPosition = position;
         t.localScale = scale;
         Destroy(obj.GetComponent<Collider>());
-        obj.GetComponent<MeshRenderer>().sharedMaterial = material;
+        var mesh = obj.GetComponent<MeshRenderer>();
+        mesh.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        mesh.sharedMaterial = material;
         return t;
     }
 
     private void BuildWaterEffect()
     {
-        var material = Material(Shader.Find("Sprites/Default"), Color.white);
+        var material = Material(Resources.Load<Shader>("Garden/WaterFlowXR"), Color.white);
         waterLine = new GameObject("Water stream").AddComponent<LineRenderer>();
         waterLine.transform.SetParent(transform, false);
         waterLine.sharedMaterial = material;
