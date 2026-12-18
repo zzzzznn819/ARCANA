@@ -41,6 +41,8 @@ public sealed class MushroomGreenhouse : MonoBehaviour
         private Vector2 previousRadial;
         private bool hadRadial;
         private Quaternion rest;
+        private float clickTravel;
+        private float nextClickTime;
 
         public void Bind()
         {
@@ -68,6 +70,7 @@ public sealed class MushroomGreenhouse : MonoBehaviour
             hand = args.interactorObject;
             sampled = false;
             hadRadial = false;
+            clickTravel = 0f;
         }
 
         private void End(SelectExitEventArgs args)
@@ -114,6 +117,17 @@ public sealed class MushroomGreenhouse : MonoBehaviour
             return twist;
         }
 
+        public void PlayClick(AudioClip clip, float change, float interval)
+        {
+            if (!clip || change == 0f) return;
+            clickTravel += change;
+            if (Mathf.Abs(clickTravel) < interval || Time.unscaledTime < nextClickTime) return;
+
+            clickTravel %= interval;
+            nextClickTime = Time.unscaledTime + .12f;
+            AudioSource.PlayClipAtPoint(clip, target.transform.position, .65f);
+        }
+
         public void Show(float normalized) =>
             wheel.localRotation = rest * Quaternion.AngleAxis(Mathf.Lerp(130f, -130f, normalized), Vector3.forward);
     }
@@ -123,6 +137,8 @@ public sealed class MushroomGreenhouse : MonoBehaviour
     [SerializeField] private Dial temperatureDial;
     [SerializeField] private Dial humidityDial;
     [SerializeField] private TextMesh readout;
+    [SerializeField] private AudioClip dialClickSound;
+    [SerializeField] private AudioClip harvestSound;
     [Range(10, 35)] public float temperature = 17f;
     [Range(40, 100)] public float humidity = 65f;
     [Min(.1f)] public float matureScale = 1.6f;
@@ -184,8 +200,12 @@ public sealed class MushroomGreenhouse : MonoBehaviour
 
     private void Update()
     {
+        float previousTemperature = temperature;
+        float previousHumidity = humidity;
         temperature = Mathf.Clamp(temperature + temperatureDial.ReadDelta() * 25f / 260f, 10f, 35f);
         humidity = Mathf.Clamp(humidity + humidityDial.ReadDelta() * 60f / 260f, 40f, 100f);
+        temperatureDial.PlayClick(dialClickSound, temperature - previousTemperature, 1f);
+        humidityDial.PlayClick(dialClickSound, humidity - previousHumidity, 2f);
         temperatureDial.Show(Mathf.InverseLerp(10f, 35f, temperature));
         humidityDial.Show(Mathf.InverseLerp(40f, 100f, humidity));
         foreach (var bed in beds) Advance(bed, Time.deltaTime);
@@ -264,6 +284,7 @@ public sealed class MushroomGreenhouse : MonoBehaviour
         grab.selectEntered.AddListener(_ =>
         {
             if (bed.crop != crop) return;
+            if (harvestSound) AudioSource.PlayClipAtPoint(harvestSound, crop.transform.position, .75f);
             bed.lastHarvest = crop;
             bed.crop = null;
             bed.cooldown = regrowDelay;

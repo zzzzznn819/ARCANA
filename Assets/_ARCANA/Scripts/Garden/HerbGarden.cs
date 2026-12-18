@@ -43,6 +43,10 @@ public sealed class HerbGarden : MonoBehaviour
     private readonly List<Material> materials = new List<Material>();
     private readonly Vector3[] streamPoints = new Vector3[22];
     private readonly RaycastHit[] hits = new RaycastHit[48];
+    [SerializeField] private AudioClip plantingSound;
+    [SerializeField] private AudioClip harvestSound;
+    [SerializeField] private AudioClip wateringSound;
+    private AudioSource wateringAudio;
     private XRGrabInteractable canGrab;
     private LineRenderer waterLine;
     private ParticleSystem droplets;
@@ -76,10 +80,29 @@ public sealed class HerbGarden : MonoBehaviour
         }
         canGrab = MakeGrabbable(wateringCan);
         BuildWaterEffect();
+        if (wateringSound)
+        {
+            var audioObject = new GameObject("Watering audio");
+            audioObject.transform.SetParent(nozzle, false);
+            wateringAudio = audioObject.AddComponent<AudioSource>();
+            wateringAudio.clip = wateringSound;
+            wateringAudio.playOnAwake = false;
+            wateringAudio.loop = true;
+            wateringAudio.spatialBlend = 1f;
+            wateringAudio.minDistance = .5f;
+            wateringAudio.maxDistance = 8f;
+            wateringAudio.volume = .7f;
+        }
+    }
+
+    private void OnDisable()
+    {
+        if (wateringAudio) wateringAudio.Stop();
     }
 
     private void OnDestroy()
     {
+        if (wateringAudio) Destroy(wateringAudio.gameObject);
         foreach (var material in materials)
             if (material) Destroy(material);
     }
@@ -108,6 +131,7 @@ public sealed class HerbGarden : MonoBehaviour
         plot.elapsed = 0;
         SetStage(plot, 0);
         MakeGauge(plot);
+        if (plantingSound) AudioSource.PlayClipAtPoint(plantingSound, plot.anchor.position, .75f);
     }
 
     private void Update()
@@ -266,6 +290,7 @@ public sealed class HerbGarden : MonoBehaviour
             outline.SetActive(false);
             crop.transform.SetParent(null, true);
             harvested.Add(grab);
+            if (harvestSound) AudioSource.PlayClipAtPoint(harvestSound, crop.transform.position, .75f);
             plot.visual = null;
             Clear(plot);
         });
@@ -425,6 +450,11 @@ public sealed class HerbGarden : MonoBehaviour
         bool pouring = canGrab.isSelected && Vector3.Angle(Vector3.up, wateringCan.transform.up) >= tiltDegrees &&
             Vector3.Dot(nozzle.forward, Vector3.down) > .05f;
         waterLine.enabled = pouring;
+        if (wateringAudio)
+        {
+            if (pouring && !wateringAudio.isPlaying) wateringAudio.Play();
+            else if (!pouring && wateringAudio.isPlaying) wateringAudio.Stop();
+        }
         if (!pouring) return null;
 
         streamPoints[0] = nozzle.position;

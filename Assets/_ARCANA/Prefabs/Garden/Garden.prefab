@@ -540,6 +540,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e4ce42c1cc643054dbc690169cc0f0ff, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  dialClickSound: {fileID: 8300000, guid: 8e8a9471a42cb6a4aae721d7d9e4aae7, type: 3}
+  harvestSound: {fileID: 8300000, guid: 648f7cf416066f74c96b7f60f0b60111, type: 3}
   species:
   - label: "\u9EC3\u83C7"
     model: {fileID: 7942081515717395019, guid: 39685573aece9a8448cd01f467eabbb9, type: 3}
@@ -3394,6 +3396,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: eb3e26634b4cb554b9ea29940e62c718, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  sweepSound: {fileID: 8300000, guid: 6d14b187312172c43a8db5fcb5084d98, type: 3}
   shed: {fileID: 7870150470332134820}
   broom: {fileID: 1949128331209840314}
   brush: {fileID: 3437443810979729381}
@@ -3753,6 +3756,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4eb50a167a41e7e429b6c8eb64e36136, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  plantingSound: {fileID: 8300000, guid: af2a44bd42981ef4694b496e8a66cf76, type: 3}
+  harvestSound: {fileID: 8300000, guid: d3ac21c0b23331247aead828a25ba0a8, type: 3}
+  wateringSound: {fileID: 8300000, guid: bec19d7d5f898d64c9a62d85e0896137, type: 3}
   crops:
   - packet: {fileID: 4967077302820393734}
     stages:

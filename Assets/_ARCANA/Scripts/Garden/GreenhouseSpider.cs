@@ -21,6 +21,7 @@ public sealed class GreenhouseSpider : MonoBehaviour
     [SerializeField] private Transform brush;
     [SerializeField] private GameObject spiderPrefab;
     [SerializeField] private GameObject webPrefab;
+    [SerializeField] private AudioClip sweepSound;
     [SerializeField, Min(1f)] private float secondsPerWeb = 10f;
 
     private readonly GameObject[] hanging = new GameObject[WebLimit];
@@ -199,6 +200,7 @@ public sealed class GreenhouseSpider : MonoBehaviour
         bool wasFull = true;
         foreach (var item in hanging) wasFull &= item != null;
         hanging[slot] = null;
+        if (sweepSound) AudioSource.PlayClipAtPoint(sweepSound, web.transform.position, .75f);
         push += Inward(Stops[slot]) * .7f;
         web.name = "Spider Silk";
         web.transform.SetParent(null, true);

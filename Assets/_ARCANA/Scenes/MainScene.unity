@@ -963,6 +963,24 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 30.886654, y: 55.301712, z: 18.02278}
   m_Center: {x: -3.4283826, y: -15.615969, z: 9.138341}
+--- !u!1 &976878378 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 1680501586, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+  m_PrefabInstance: {fileID: 1615046562}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &976878380
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 976878378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9869a9a0327d7274c8f149e904b31d6a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  simulatorHeight: 1.6
 --- !u!1 &977345273 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 7753602422941973219, guid: d1ac70f39cb55a24992576d01c356158, type: 3}
@@ -1193,6 +1211,10 @@ PrefabInstance:
       propertyPath: m_StepOffset
       value: 0.3
       objectReference: {fileID: 0}
+    - target: {fileID: 6232745470614056095, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      propertyPath: m_MinHeight
+      value: 1
+      objectReference: {fileID: 0}
     - target: {fileID: 6501755809687671949, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       propertyPath: m_IsActive
       value: 0
@@ -1203,7 +1225,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 1767192434, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
       insertIndex: -1
       addedObject: {fileID: 308913760}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 1680501586, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 976878380}
   m_SourcePrefab: {fileID: 100100000, guid: f6336ac4ac8b4d34bc5072418cdc62a0, type: 3}
 --- !u!4 &1615046563 stripped
 Transform:
@@ -1444,7 +1469,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &2131196716
 Transform:
   m_ObjectHideFlags: 0
@@ -1715,6 +1740,10 @@ PrefabInstance:
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 6119445460907920345, guid: d1ac70f39cb55a24992576d01c356158, type: 3}
+      propertyPath: m_IsActive
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6365074780976284730, guid: d1ac70f39cb55a24992576d01c356158, type: 3}
       propertyPath: m_IsActive
       value: 0
       objectReference: {fileID: 0}
