@@ -2,6 +2,7 @@
 using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
+using System.Collections;
 using System.Collections.Generic;
 
 public class OrderManager : MonoBehaviour
@@ -15,11 +16,19 @@ public class OrderManager : MonoBehaviour
     [Header("Delivery Tray")]
     public DeliveryTray deliveryTray;
 
-    [Header("Order Settings")]
-    public PotionType[] allPotions;
-
     [Header("Customer")]
     public CustomerController customerController;
+
+    [Header("Transaction Sound")]
+    public AudioSource audioSource;
+    public AudioClip successSound;
+
+    [Header("Warning Popup")]
+    public GameObject warningPanel;
+    public TMP_Text warningText;
+    public float warningDuration = 2f;
+
+    private Coroutine warningCoroutine;
 
     private PotionType currentPotion;
     private int currentOrderQuantity;
@@ -28,10 +37,17 @@ public class OrderManager : MonoBehaviour
     private bool isOrderPanelOpen = false;
     private bool isProcessingDelivery = false;
 
+    // ==================================
+    // START
+    // ==================================
+
     private void Start()
     {
         if (orderPanel != null)
             orderPanel.SetActive(false);
+
+        if (warningPanel != null)
+            warningPanel.SetActive(false);
 
         if (confirmButton != null)
         {
@@ -45,100 +61,9 @@ public class OrderManager : MonoBehaviour
     {
         if (confirmButton != null)
             confirmButton.onClick.RemoveListener(ConfirmDelivery);
-    }
 
-    // ==================================
-    // CHECK POTION UNLOCK STATUS
-    // ==================================
-
-    private bool IsPotionUnlocked(PotionType potion)
-    {
-        if (GameManager.Instance == null)
-            return false;
-
-        SeedType seed1;
-        SeedType seed2;
-
-        if (!GetRequiredSeeds(potion, out seed1, out seed2))
-            return false;
-
-        return
-            GameManager.Instance.IsUnlocked(seed1) &&
-            GameManager.Instance.IsUnlocked(seed2);
-    }
-
-    // ==================================
-    // POTION RECIPE REQUIREMENTS
-    // ==================================
-
-    private bool GetRequiredSeeds(
-        PotionType potion,
-        out SeedType seed1,
-        out SeedType seed2)
-    {
-        seed1 = SeedType.GreenHerbSeed;
-        seed2 = SeedType.PurificationMushroomSpore;
-
-        switch (potion)
-        {
-            case PotionType.antidote_potion:
-                seed1 = SeedType.GreenHerbSeed;
-                seed2 = SeedType.PurificationMushroomSpore;
-                break;
-
-            case PotionType.healing_potion:
-            case PotionType.spider_silk_bandage_potion:
-                seed1 = SeedType.GreenHerbSeed;
-                seed2 = SeedType.GiantMushroomSpore;
-                break;
-
-            case PotionType.strength_potion:
-            case PotionType.spider_strength_potion:
-                seed1 = SeedType.FlameHerbSeed;
-                seed2 = SeedType.PurificationMushroomSpore;
-                break;
-
-            case PotionType.speed_potion:
-            case PotionType.climbing_potion:
-                seed1 = SeedType.FlameHerbSeed;
-                seed2 = SeedType.GiantMushroomSpore;
-                break;
-
-            case PotionType.invisibility_potion:
-            case PotionType.silence_potion:
-                seed1 = SeedType.MoonlightHerbSeed;
-                seed2 = SeedType.PurificationMushroomSpore;
-                break;
-
-            case PotionType.night_vision_potion:
-            case PotionType.tracking_potion:
-                seed1 = SeedType.GreenHerbSeed;
-                seed2 = SeedType.MutantMushroomSpore;
-                break;
-
-            case PotionType.levitation_potion:
-            case PotionType.suspended_thread_potion:
-                seed1 = SeedType.FlameHerbSeed;
-                seed2 = SeedType.MutantMushroomSpore;
-                break;
-
-            case PotionType.growth_potion:
-            case PotionType.spider_armor_potion:
-                seed1 = SeedType.MoonlightHerbSeed;
-                seed2 = SeedType.GiantMushroomSpore;
-                break;
-
-            case PotionType.voice_changing_potion:
-            case PotionType.phantom_sound_potion:
-                seed1 = SeedType.MoonlightHerbSeed;
-                seed2 = SeedType.MutantMushroomSpore;
-                break;
-
-            default:
-                return false;
-        }
-
-        return true;
+        if (warningCoroutine != null)
+            StopCoroutine(warningCoroutine);
     }
 
     // ==================================
@@ -147,21 +72,40 @@ public class OrderManager : MonoBehaviour
 
     private List<PotionType> GetAvailablePotions()
     {
-        List<PotionType> available = new List<PotionType>();
+        // 不檢查種子解鎖狀態
+        // 訂單固定只使用以下五種藥水
 
-        if (allPotions == null)
-            return available;
-
-        foreach (PotionType potion in allPotions)
+        return new List<PotionType>
         {
-            if (IsPotionUnlocked(potion) &&
-                !available.Contains(potion))
-            {
-                available.Add(potion);
-            }
+            PotionType.antidote_potion,
+            PotionType.healing_potion,
+            PotionType.strength_potion,
+            PotionType.speed_potion,
+            PotionType.invisibility_potion
+        };
+    }
+
+    // ==================================
+    // CREATE ORDER FOR CUSTOMER
+    // ==================================
+
+    public bool StartNewOrder(CustomerController customer)
+    {
+        if (customer == null)
+        {
+            Debug.LogWarning("Customer is missing!");
+            return false;
         }
 
-        return available;
+        if (hasActiveOrder)
+        {
+            Debug.Log("Please complete the current order first!");
+            return false;
+        }
+
+        customerController = customer;
+
+        return StartNewOrder();
     }
 
     // ==================================
@@ -191,10 +135,12 @@ public class OrderManager : MonoBehaviour
             return false;
         }
 
+        // 隨機抽出五種藥水其中一種
         currentPotion = availablePotions[
             Random.Range(0, availablePotions.Count)
         ];
 
+        // 每張訂單需求數量為 1
         currentOrderQuantity = 1;
 
         hasActiveOrder = true;
@@ -215,7 +161,7 @@ public class OrderManager : MonoBehaviour
 
         Debug.Log(
             "New Order: " +
-            currentPotion +
+            GetPotionName(currentPotion) +
             " x " +
             currentOrderQuantity
         );
@@ -290,24 +236,27 @@ public class OrderManager : MonoBehaviour
         List<PotionItem> potions =
             deliveryTray.GetAllPotions();
 
+        // 檢查數量
         if (potions.Count != currentOrderQuantity)
         {
             ShowMessage(
                 "Wrong Quantity! Required: " +
-                currentOrderQuantity
+                currentOrderQuantity +
+                ". Please check your delivery."
             );
             return;
         }
 
         int totalReward = 0;
 
+        // 檢查藥水種類
         foreach (PotionItem potion in potions)
         {
             if (potion == null ||
                 potion.potionType != currentPotion)
             {
                 ShowMessage(
-                    "Wrong Potion! Please check the order."
+                    "Incorrect Item! Please place the correct potion."
                 );
                 return;
             }
@@ -318,6 +267,7 @@ public class OrderManager : MonoBehaviour
             );
         }
 
+        // 檢查 GameManager
         if (GameManager.Instance == null)
         {
             ShowMessage("GameManager Not Found!");
@@ -326,8 +276,16 @@ public class OrderManager : MonoBehaviour
 
         isProcessingDelivery = true;
 
+        // 增加金幣
         GameManager.Instance.AddCoins(totalReward);
 
+        // 播放交易成功音效
+        if (audioSource != null && successSound != null)
+        {
+            audioSource.PlayOneShot(successSound);
+        }
+
+        // 移除已交付的藥水
         foreach (PotionItem potion in potions)
         {
             if (potion != null)
@@ -336,10 +294,21 @@ public class OrderManager : MonoBehaviour
 
         deliveryTray.ClearTray();
 
+        // 保存這次交易的客人
+        CustomerController finishedCustomer =
+            customerController;
+
         hasActiveOrder = false;
         isOrderPanelOpen = false;
-        if (customerController != null)
-            customerController.LeaveShop();
+
+        // 清除客人引用
+        customerController = null;
+
+        // 客人離開
+        if (finishedCustomer != null)
+        {
+            finishedCustomer.LeaveShop();
+        }
 
         if (orderPanel != null)
             orderPanel.SetActive(false);
@@ -347,10 +316,13 @@ public class OrderManager : MonoBehaviour
         if (confirmButton != null)
             confirmButton.gameObject.SetActive(false);
 
+        // 顯示交易成功訊息
         if (statusText != null)
+        {
             statusText.text =
                 "Delivery Successful! +" +
                 totalReward + " Coins";
+        }
 
         if (orderItemText != null)
             orderItemText.text = "Order Completed!";
@@ -359,21 +331,46 @@ public class OrderManager : MonoBehaviour
     }
 
     // ==================================
-    // MESSAGE
+    // WARNING POPUP MESSAGE
     // ==================================
 
     private void ShowMessage(string message)
     {
-        if (statusText != null)
-            statusText.text = message;
-
         Debug.Log(message);
+
+        if (warningPanel == null || warningText == null)
+        {
+            Debug.LogWarning(
+                "Warning Popup is not assigned in Inspector!"
+            );
+            return;
+        }
+
+        warningText.text = message;
+        warningPanel.SetActive(true);
+
+        if (warningCoroutine != null)
+        {
+            StopCoroutine(warningCoroutine);
+        }
+
+        warningCoroutine = StartCoroutine(HideWarningAfterDelay());
+    }
+
+    private IEnumerator HideWarningAfterDelay()
+    {
+        yield return new WaitForSeconds(warningDuration);
+
+        if (warningPanel != null)
+            warningPanel.SetActive(false);
+
+        warningCoroutine = null;
     }
 
     // ==================================
     // POTION NAME
     // ==================================
-    // 提供 NPC 取得目前訂單的藥水名稱
+
     public string GetCurrentOrderPotionName()
     {
         if (!hasActiveOrder)
@@ -381,6 +378,7 @@ public class OrderManager : MonoBehaviour
 
         return GetPotionName(currentPotion);
     }
+
     private string GetPotionName(PotionType type)
     {
         switch (type)
@@ -399,42 +397,6 @@ public class OrderManager : MonoBehaviour
 
             case PotionType.invisibility_potion:
                 return "Invisibility Potion";
-
-            case PotionType.night_vision_potion:
-                return "Night Vision Potion";
-
-            case PotionType.levitation_potion:
-                return "Levitation Potion";
-
-            case PotionType.growth_potion:
-                return "Growth Potion";
-
-            case PotionType.voice_changing_potion:
-                return "Voice Changing Potion";
-
-            case PotionType.spider_silk_bandage_potion:
-                return "Spider Silk Bandage Potion";
-
-            case PotionType.spider_strength_potion:
-                return "Spider Strength Potion";
-
-            case PotionType.climbing_potion:
-                return "Climbing Potion";
-
-            case PotionType.silence_potion:
-                return "Silence Potion";
-
-            case PotionType.tracking_potion:
-                return "Tracking Potion";
-
-            case PotionType.suspended_thread_potion:
-                return "Suspended Thread Potion";
-
-            case PotionType.spider_armor_potion:
-                return "Spider Armor Potion";
-
-            case PotionType.phantom_sound_potion:
-                return "Phantom Sound Potion";
 
             default:
                 return type.ToString();

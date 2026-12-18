@@ -11,12 +11,8 @@ public class ReceptionBell : MonoBehaviour
     [Header("Bell Sound")]
     public AudioSource bellAudio;
 
-    [Header("Order System")]
-    public OrderManager orderManager;
-
-    [Header("Customer")]
-    public GameObject customerInScene;
-    public CustomerController customerController;
+    [Header("Queue System")]
+    public QueueManager queueManager;
 
     [Header("Notification UI")]
     public GameObject notificationUI;
@@ -27,11 +23,9 @@ public class ReceptionBell : MonoBehaviour
     {
         // 一開始隱藏通知
         if (notificationUI != null)
+        {
             notificationUI.SetActive(false);
-
-        // 遊戲開始時隱藏 NPC
-        if (customerInScene != null)
-            customerInScene.SetActive(false);
+        }
     }
 
     private void OnEnable()
@@ -58,65 +52,46 @@ public class ReceptionBell : MonoBehaviour
             bellAudio.Play();
         }
 
-        // 檢查訂單系統
-        if (orderManager == null)
-            return;
-
-        // 如果客人還在場，不建立新訂單
-        if (customerInScene != null && customerInScene.activeSelf)
+        // 檢查排隊系統
+        if (queueManager == null)
         {
-            ShowNotification("Please Complete Current Order First!");
+            Debug.LogWarning("Queue Manager is missing!");
+            ShowNotification("Queue System Error!");
             return;
         }
 
-        // 建立新訂單
-        bool created = orderManager.StartNewOrder();
+        // 啟動排隊系統
+        // QueueManager 會自行判斷是否已經啟動
+        queueManager.StartQueue();
 
-        if (created)
-        {
-            // 顯示 NPC
-            if (customerInScene != null)
-            {
-                customerInScene.SetActive(true);
-
-                // 開始走向櫃檯
-                if (customerController != null)
-                {
-                    customerController.StartWalking();
-                }
-                else
-                {
-                    Debug.LogWarning("Customer Controller is missing!");
-                }
-            }
-            else
-            {
-                Debug.LogWarning("Customer In Scene is missing!");
-            }
-
-            ShowNotification("New Order Available!");
-        }
-        else
-        {
-            ShowNotification("Please Complete Current Order First!");
-        }
+        ShowNotification("Customers Are Waiting!");
     }
 
     private void ShowNotification(string message)
     {
         if (notificationUI != null)
+        {
             notificationUI.SetActive(true);
+        }
 
         if (notificationText != null)
+        {
             notificationText.text = message;
+        }
 
         CancelInvoke(nameof(HideNotification));
-        Invoke(nameof(HideNotification), notificationDuration);
+
+        Invoke(
+            nameof(HideNotification),
+            notificationDuration
+        );
     }
 
     private void HideNotification()
     {
         if (notificationUI != null)
+        {
             notificationUI.SetActive(false);
+        }
     }
 }
