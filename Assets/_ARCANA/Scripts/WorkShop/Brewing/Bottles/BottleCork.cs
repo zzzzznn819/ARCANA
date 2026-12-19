@@ -15,6 +15,7 @@ namespace Arcana.Brewing
         [SerializeField] private AudioSource popSource;
         [SerializeField] private AudioClip popClip;
 
+        private bool reseating;
         private Transform grip;
         private Vector3 offset;
         private Vector3 parked;
@@ -23,13 +24,17 @@ namespace Arcana.Brewing
 
         public override bool IsSelectableBy(IXRSelectInteractor interactor) =>
             (interactor is XRDirectInteractor || interactor is XRRayInteractor) &&
-            (!isSelected || interactor.IsSelecting(this)) && base.IsSelectableBy(interactor);
+            ((!reseating && !isSelected) || interactor.IsSelecting(this)) && base.IsSelectableBy(interactor);
 
         protected override void OnSelectEntered(SelectEnterEventArgs args)
         {
-            // A remote pull is a single action. Do not tether the stopper to
-            // the ray's distant anchor or let its release push the cork back.
-            if (!IsOpen && args.interactorObject is XRRayInteractor)
+            var contents = GetComponentInParent<BottleContents>();
+            if (IsOpen && contents != null && contents.IsFull)
+            {
+                grip = null;
+                reseating = true;
+            }
+            else if (!IsOpen && args.interactorObject is XRRayInteractor)
                 PopFromRay();
             else
             {
@@ -41,6 +46,19 @@ namespace Arcana.Brewing
 
         private void LateUpdate()
         {
+            if (reseating)
+            {
+                // First move over the lip, then press in. Both targets follow the bottle.
+                var p = transform.localPosition;
+                var target = p.x != 0f || p.z != 0f ? Vector3.up * Mathf.Max(clearance, p.y) : Vector3.zero;
+                transform.localPosition = Vector3.MoveTowards(p, target, .82f * Time.deltaTime);
+                if (transform.localPosition == Vector3.zero)
+                {
+                    transform.localPosition = Vector3.zero;
+                    reseating = IsOpen = false;
+                }
+                return;
+            }
             if (!isSelected && !IsOpen)
                 CheckRayTrigger();
 
@@ -127,13 +145,12 @@ namespace Arcana.Brewing
                 FollowGrip();
             grip = null;
 
-            if (IsOpen)
+            // A tap may end before the cork reaches the neck.
+            if (!reseating)
             {
-                // Leave the opening accessible and the stopper within reach.
-                Park(Vector3.ProjectOnPlane(transform.localPosition, Vector3.up));
+                if (IsOpen) Park(Vector3.ProjectOnPlane(transform.localPosition, Vector3.up));
+                else transform.localPosition = Vector3.zero;
             }
-            else
-                transform.localPosition = Vector3.zero;
 
             base.OnSelectExiting(args);
         }

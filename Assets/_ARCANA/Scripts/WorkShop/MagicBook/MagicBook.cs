@@ -23,8 +23,13 @@ namespace Arcana.Books
         private Vector3 restPosition;
         private float phase;
 
+        private Cauldron pot;
+        private AudioSource sound;
+        private int destination, inputFrame = -1;
+        private float nextInput;
         private PageSurface left, right, recto, verso;
         private XRSimpleInteractable previous, next;
+        private XRRayInteractor armedLeft, armedRight;
         private Font typeface;
         private bool ownsFont, dirty;
         private int spread, direction;
@@ -46,6 +51,20 @@ namespace Arcana.Books
                 return;
             }
 
+            var station = GetComponentInParent<WorkshopScale>();
+            if (station != null && content.pages.Exists(p => p.IsRecipe))
+            {
+                pot = station.GetComponentInChildren<Cauldron>(true);
+                if (pot != null) pot.Bind(content);
+                // ProcessingTest has an empty, scene-local inventory and no garden transfer yet.
+                foreach (var stock in FindObjectsByType<MaterialInventory>(FindObjectsSortMode.None))
+                    if (stock.gameObject.scene == gameObject.scene && content.testStock > 0)
+                        foreach (var item in content.materials)
+                            if (stock.GetCount(item.storageId) == 0) stock.TryAdd(item.storageId, content.testStock);
+            }
+            sound = gameObject.AddComponent<AudioSource>();
+            sound.playOnAwake = false;
+            sound.spatialBlend = .55f;
             typeface = content.font;
             if (typeface == null)
             {
@@ -81,7 +100,7 @@ namespace Arcana.Books
             box.center = new Vector3((back ? 1 : -1) * PageSurface.Center, .015f, 0f);
             box.size = new Vector3(PageSurface.Width, .006f, PageSurface.Height);
             var target = zone.AddComponent<XRSimpleInteractable>();
-            target.selectEntered.AddListener(_ => Turn(back ? -1 : 1));
+            target.selectEntered.AddListener(e => Press(back, e.interactorObject as XRRayInteractor));
             target.firstHoverEntered.AddListener(_ => page.Highlight(true));
             target.lastHoverExited.AddListener(_ => page.Highlight(false));
             return target;
@@ -89,12 +108,14 @@ namespace Arcana.Books
 
         private void OnEnable()
         {
+            content.Changed += Refresh;
             Font.textureRebuilt += FontChanged;
             Refresh();
         }
 
         private void OnDisable()
         {
+            if (content != null) content.Changed -= Refresh;
             Font.textureRebuilt -= FontChanged;
             direction = 0;
             if (cover != null) cover.localPosition = restPosition;
@@ -127,21 +148,97 @@ namespace Arcana.Books
         private void Turn(int step)
         {
             if (!isActiveAndEnabled || IsTurning || (step > 0 ? !CanAdvance : !CanGoBack)) return;
-            direction = step;
+            GoToPage((spread + step) * 2 + 1);
+        }
+
+        public void GoToPage(int number)
+        {
+            if (!isActiveAndEnabled || IsTurning || number < 1 || number > Count + (Count % 2 == 0 ? 1 : 0)) return;
+            destination = number / 2;
+            if (destination == spread) return;
+            direction = destination > spread ? 1 : -1;
             elapsed = 0f;
+            if (content.pageTurn != null)
+                sound.PlayOneShot(content.pageTurn, content.pageTurnVolume);
             Refresh();
         }
 
-        private static bool TriggerPressed(XRSimpleInteractable target)
+        // Use a single XRI target per side. Each hit resolves to only one printed action.
+        private int ActionAt(bool back, XRRayInteractor ray)
         {
+            if (ray == null) return 0;
+            if (!ray.TryGetCurrent3DRaycastHit(out var hit) ||
+                hit.collider.gameObject != (back ? previous : next).gameObject) return -1;
+            Vector3 p = pageAnchor.InverseTransformPoint(hit.point);
+            float x = (.5f - (p.x - (back ? 1 : -1) * PageSurface.Center) / PageSurface.Width) * 960;
+            float y = (.5f - p.z / PageSurface.Height) * 1331;
+            var page = content.At(back ? LeftPage : RightPage);
+            if (page == null) return 0;
+            if (spread > 0 && y > 1150 && Mathf.Abs(x-480)<190) return 8;
+            if (page.layout == MagicBookPages.Layout.Contents && Mathf.Abs(x-480)<374)
+                for (int i=0; i<6; i++)
+                    if (Mathf.Abs(y-(864-126*i))<57) return 1+i;
+            // Match the clipped corners of the gold button in BookPaper.shader.
+            float dx = Mathf.Abs(x - 480), dy = Mathf.Abs(y - 477);
+            if (page.IsRecipe && !content.Known(page.recipe) && dx < 304 && dy < 70 && dx + dy < 344)
+                return 7;
+            return 0;
+        }
+
+        private void Press(bool back, XRRayInteractor ray)
+        {
+            if (IsTurning || Time.frameCount == inputFrame || Time.time < nextInput) return;
+            int action = ActionAt(back, ray);
+            if (action < 0) return;
+            if (action == 7)
+            {
+                // Entering a target with an already held grip can also raise
+                // selectEntered. Require a new press after aiming at this lock.
+                if (ray != (back ? armedLeft : armedRight) || ray.xrController == null) return;
+                var controller = ray.xrController;
+                if (!controller.selectInteractionState.activatedThisFrame &&
+                    !controller.activateInteractionState.activatedThisFrame) return;
+            }
+            inputFrame = Time.frameCount;
+            if (action == 7)
+            {
+                var page = content.At(back ? LeftPage : RightPage);
+                if (content.Unlock(page))
+                {
+                    nextInput = Time.time + .28f;
+                    if (content.chime != null) sound.PlayOneShot(content.chime, content.volume);
+                    (back ? left : right).Spark();
+                }
+            }
+            else if (action == 8) GoToPage(1);
+            else if (action > 0) GoToPage(content.Chapter(action-1));
+            else Turn(back ? -1 : 1);
+        }
+
+        private void Poll(XRSimpleInteractable target, PageSurface surface, bool back)
+        {
+            int action = -1;
+            XRRayInteractor aimed = null;
             foreach (var hover in target.interactorsHovering)
             {
-                if (hover is XRRayInteractor ray && !ray.hasSelection && ray.xrController != null &&
-                    ray.xrController.activateInteractionState.activatedThisFrame)
-                    return true;
+                if (!(hover is XRRayInteractor ray) || ray.hasSelection || ray.xrController == null) continue;
+                action = ActionAt(back, ray);
+                if (action == 7 && !ray.xrController.selectInteractionState.active &&
+                    !ray.xrController.activateInteractionState.active)
+                    aimed = ray;
+                if (ray.xrController.activateInteractionState.activatedThisFrame)
+                {
+                    Press(back, ray);
+                    break;
+                }
             }
-            return false;
+            if (back) armedLeft = aimed;
+            else armedRight = aimed;
+            surface.Focus(action);
         }
+
+        [ContextMenu("重置圖鑑配方解鎖進度")]
+        public void ResetDiscoveries() => content.ResetDiscoveries();
 
         private void Update()
         {
@@ -155,14 +252,20 @@ namespace Arcana.Books
             var keys = Keyboard.current;
             if (!IsTurning)
             {
-                if ((keys != null && keys.pageDownKey.wasPressedThisFrame) || TriggerPressed(next)) NextPage();
-                else if ((keys != null && keys.pageUpKey.wasPressedThisFrame) || TriggerPressed(previous)) PreviousPage();
+                Poll(next, right, false);
+                if (!IsTurning) Poll(previous, left, true);
+                if (keys != null && inputFrame != Time.frameCount)
+                {
+                    if (keys.pageDownKey.wasPressedThisFrame) NextPage();
+                    else if (keys.pageUpKey.wasPressedThisFrame) PreviousPage();
+                    else if (keys.homeKey.wasPressedThisFrame) GoToPage(1);
+                }
             }
             if (!IsTurning) return;
             elapsed += Time.deltaTime;
             if (elapsed >= turnSeconds)
             {
-                spread += direction;
+                spread = destination;
                 direction = 0;
                 Refresh();
             }
@@ -192,15 +295,17 @@ namespace Arcana.Books
 
         private void Refresh()
         {
-            int first = direction < 0 ? LeftPage - 2 : LeftPage;
-            int last = direction > 0 ? RightPage + 2 : RightPage;
+            armedLeft = armedRight = null;
+            PageSurface.StirSeconds = pot != null ? pot.StirDuration : 3;
+            int first = direction < 0 ? destination * 2 : LeftPage;
+            int last = direction > 0 ? destination * 2 + 1 : RightPage;
             if (first > 0) left.Print(content, first, !IsTurning && CanGoBack);
             else left.Hide();
             right.Print(content, last, !IsTurning && CanAdvance);
             if (IsTurning)
             {
                 recto.Print(content, first + 1, false);
-                verso.Print(content, first + 2, false);
+                verso.Print(content, last - 1, false);
                 SetTurn(direction > 0 ? 0 : 1);
             }
             else
@@ -209,7 +314,7 @@ namespace Arcana.Books
                 verso.Hide();
             }
             previous.gameObject.SetActive(CanGoBack);
-            next.gameObject.SetActive(CanAdvance);
+            next.gameObject.SetActive(CanAdvance || RightPage <= Count);
         }
     }
 }

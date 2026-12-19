@@ -5,7 +5,7 @@ using Object = UnityEngine.Object;
 namespace Arcana.Books
 {
     // Measurements in binder_notebook_4k's local axes. The central gap exposes the rings.
-    internal sealed class PageSurface
+    internal sealed partial class PageSurface
     {
         internal const float Width = .132f;
         internal const float Height = .183f;
@@ -25,6 +25,10 @@ namespace Arcana.Books
         private MagicBookPages.Page page;
         private int number;
         private Rect textArea;
+        private MagicBookPages book;
+        internal static float StirSeconds = 3;
+        internal void Focus(int action) => material.SetFloat("_Focus", action);
+        internal void Spark() => material.SetFloat("_Burst", Time.timeSinceLevelLoad + book.sparkleSeconds);
 
         internal PageSurface(Transform binder, string name, Shader shader, Font font, bool back)
         {
@@ -67,15 +71,26 @@ namespace Arcana.Books
 
         internal void Print(MagicBookPages collection, int index, bool canTurn)
         {
+            book = collection;
+            material.SetFloat("_Burst", -1);
+            material.SetFloat("_Duration", book.sparkleSeconds);
+            material.SetColor("_Button", book.buttonColor);
+            material.SetColor("_Gold", book.gold);
+            Focus(-1);
             number = index <= collection.pages.Count ? index : 0;
             page = number > 0 ? collection.pages[number - 1] : null;
             renderer.enabled = true;
             material.SetFloat("_CanTurn", canTurn ? 1 : 0);
             material.SetFloat("_Numbered", number > 0 ? 1 : 0);
+            for (int i = 0; i < 5; i++) material.SetVector("_Box" + i, Vector4.zero);
+            material.SetFloat("_Layout", (int)(page?.layout ?? MagicBookPages.Layout.Notes));
+            material.SetFloat("_Masked",0);
+            if (page != null && page.layout != MagicBookPages.Layout.Notes)
+            {
+                RefreshText();
+                return;
+            }
             Texture2D art = page?.image;
-            material.SetTexture("_Picture", art);
-            material.SetFloat("_Illustrated", art != null ? 1 : 0);
-
             float top = string.IsNullOrWhiteSpace(page?.title) ? 1165 : 1030;
             if (art != null)
             {
@@ -84,8 +99,7 @@ namespace Arcana.Books
                 float fit = Mathf.Min(754f / art.width, available / art.height);
                 float width = art.width * fit, height = art.height * fit;
                 float bottom = hasText ? top - height : (top + 158 - height) * .5f;
-                material.SetVector("_ImageRect", new Vector4(.5f - width / (2 * PrintWidth),
-                    bottom / PrintHeight, width / PrintWidth, height / PrintHeight));
+                Picture(0, art, 480, bottom+height/2, width,height);
                 top = bottom - 32;
             }
             textArea = new Rect(105, 158, 750, top - 158);
@@ -100,8 +114,7 @@ namespace Arcana.Books
             uv.RemoveRange(paperVertices, uv.Count - paperVertices);
             if (number > 0)
             {
-                AddText(page?.title, new Rect(93, 1050, 774, 130), 76, TextAnchor.MiddleCenter);
-                AddText(page?.body, textArea, 54, TextAnchor.UpperLeft);
+                LayoutPage();
                 AddText(number.ToString(), new Rect(380, 49, 200, 75), 46, TextAnchor.MiddleCenter);
             }
             material.SetTexture("_FontTex", font.material.mainTexture);

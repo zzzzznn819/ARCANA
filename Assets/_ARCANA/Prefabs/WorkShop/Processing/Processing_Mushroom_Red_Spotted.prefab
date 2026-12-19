@@ -263,7 +263,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e556d26b24e4ce849b8758d3010ad9f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemId: red_spotted_mushroom
+  itemId: shroomveil
   kind: 1
   cutColor: {r: 0.87, g: 0.23, b: 0.18, a: 1}
   boardSnapEuler: {x: 86, y: 0, z: 0}

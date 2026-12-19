@@ -22,6 +22,18 @@ public sealed class MaterialStorageSlot : XRSimpleInteractable
     public string ItemId => itemId;
     public int Count => inventory.GetCount(itemId);
 
+    // Slot names match the English cabinet labels. Keep display names separate from recipe IDs.
+    public static string MaterialName(Scene scene, string id)
+    {
+        foreach (var slot in slots)
+            if (slot.gameObject.scene == scene && slot.itemId == id)
+                return slot.name;
+
+        // A standalone processing station may have no cabinet.
+        if (string.IsNullOrWhiteSpace(id)) return "Material";
+        return System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(id.Replace('_', ' '));
+    }
+
     protected override void OnEnable()
     {
         base.OnEnable();
@@ -111,6 +123,7 @@ public sealed class MaterialStorageSlot : XRSimpleInteractable
 
         Transform attach = hand.GetAttachTransform(this);
         var instance = WorkshopScale.Dispense(this, ingredientPrefab, attach);
+        instance.gameObject.name = gameObject.name;
         var ray = hand as XRRayInteractor;
         bool force = ray != null && ray.useForceGrab;
         try

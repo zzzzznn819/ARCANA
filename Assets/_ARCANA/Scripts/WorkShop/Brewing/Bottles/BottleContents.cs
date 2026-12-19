@@ -16,7 +16,7 @@ namespace Arcana.Brewing
 
         public PotionKind BottleKind => bottleKind;
         public Vector3 MouthPosition => mouth.position;
-        public bool IsFull => PotionPrefab != null;
+        public bool IsFull => !string.IsNullOrEmpty(PotionID);
         public GameObject PotionPrefab { get; private set; }
         public string PotionID { get; private set; }
         public Color LiquidColor { get; private set; }
@@ -96,7 +96,7 @@ namespace Arcana.Brewing
                     CancelDip(pot);
                     if (fill)
                     {
-                        Fill(pot.CurrentRecipe);
+                        Fill(pot.CurrentRecipe, pot.ActiveColor);
                         return Cue.Filled;
                     }
                 }
@@ -118,12 +118,12 @@ namespace Arcana.Brewing
             return inside ? Cue.Lower : Cue.Center;
         }
 
-        private void Fill(PotionRecipe recipe)
+        private void Fill(PotionRecipe recipe, Color color)
         {
             PotionPrefab = recipe.potionPrefab;
             PotionID = recipe.PotionID;
             FilledKind = recipe.Kind;
-            LiquidColor = recipe.liquidColor;
+            LiquidColor = color;
             var properties = new MaterialPropertyBlock();
             properties.SetColor("_Color", LiquidColor);
             contents.SetPropertyBlock(properties);

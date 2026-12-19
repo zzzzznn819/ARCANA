@@ -5,6 +5,7 @@ Shader "ARCANA/Potion Liquid"
         _Color ("Potion colour", Color) = (1, 1, 1, 1)
         [Toggle] _Pool ("Ripple surface", Float) = 0
         _Flow ("Ripple amplitude", Float) = 0
+        _Dissolve ("Purge", Range(0,1)) = 0
         _Phase ("Flow phase", Float) = 0
     }
     SubShader
@@ -20,7 +21,7 @@ Shader "ARCANA/Potion Liquid"
             #include "UnityCG.cginc"
 
             float4 _Color;
-            float _Pool, _Flow, _Phase;
+            float _Pool, _Flow, _Phase, _Dissolve;
             struct Output
             {
                 float4 position : SV_POSITION;
@@ -61,8 +62,14 @@ Shader "ARCANA/Potion Liquid"
                     float2 q = float2(dot(p,float2(cos(a),-sin(a))), dot(p,float2(sin(a),cos(a))));
                     float f = 0.5 + 0.5 * sin(13*q.x + sin(8*q.y + _Phase) + 3*sin(q.y*5));
                     f = lerp(f, 0.5 + 0.5 * sin(12*p.y + 4*cos(6*p.x+_Phase)), 0.32);
+                    if (_Dissolve > 0)
+                    {
+                        float edge = .22 + .44*f + .20*r + .07*sin(q.x*31 + q.y*17) - _Dissolve;
+                        clip(edge);
+                        shine += .55 * (1 - smoothstep(0,.08,edge));
+                    }
                     light = 1.05 - 0.35 * r*r + (0.14 + _Flow*0.20) * (f-0.5);
-                    shine = pow(f,12) * (0.016 + 0.077*_Flow);
+                    shine += pow(f,12) * (0.016 + 0.077*_Flow);
                     rim = smoothstep(0.965,1,r) * 0.75;
                 }
                 return float4(_Color.rgb * light + rim * 0.23 + shine, 1);

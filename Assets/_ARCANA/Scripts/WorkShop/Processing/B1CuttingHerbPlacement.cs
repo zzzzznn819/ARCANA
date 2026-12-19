@@ -59,7 +59,7 @@ public sealed class B1CuttingHerbPlacement : MonoBehaviour
 
         B1IngredientKind materialKind = ingredient == null ? B1IngredientKind.Herb : ingredient.Kind;
         var visuals = materialKind == B1IngredientKind.Herb ? cutVisuals : mushroomVisuals;
-        string sourceId = ingredient == null ? "blueflower" : ingredient.ItemId;
+        string sourceId = ingredient == null ? herb.StorageItemId : ingredient.ItemId;
         if (visuals == null || string.IsNullOrWhiteSpace(sourceId))
             return;
 

@@ -21,6 +21,13 @@ public static class ProcessingResultReceivers
 
     public static void Unregister(IProcessingResultReceiver receiver) => receivers.Remove(receiver);
 
+    public static bool AllowFlight(B1CutResult result, Vector3 center)
+    {
+        foreach (var receiver in receivers)
+            if (receiver is Cauldron pot && pot.AllowFlight(result, center)) return true;
+        return false;
+    }
+
     public static bool TryReceive(B1CutResult result, Vector3 center, IProcessingResultReceiver ignored = null)
     {
         if (result.IsContaminated)

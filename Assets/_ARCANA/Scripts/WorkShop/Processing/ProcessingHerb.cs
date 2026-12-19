@@ -61,6 +61,13 @@ public sealed class ProcessingHerb : MonoBehaviour
         placementPending = false;
     }
 
+    public void RejectFromCauldron()
+    {
+        if (!hasPickupPose || grab.isSelected || IsSeated) return;
+        placementPending = false;
+        ReturnRawMaterial();
+    }
+
     private void ReturnRawMaterial()
     {
         XRGrabAudioFeedback.CancelPlacement(grab);

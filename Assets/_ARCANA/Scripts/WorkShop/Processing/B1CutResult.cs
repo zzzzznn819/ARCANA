@@ -231,14 +231,21 @@ public sealed class B1CutResult : MonoBehaviour
                     XRGrabAudioFeedback.CancelPlacement(grab);
             }
             else if (!ProcessingResultReceivers.TryReceive(this, releaseCenter))
-                ReturnToSource(true);
+            {
+                // Near a pot let gravity and the XR release velocity carry the portion
+                // across the rim. Use the same landing checks as a bowl pour.
+                if (ProcessingResultReceivers.AllowFlight(this, releaseCenter))
+                    returnAfter = Time.time + 1.15f;
+                else ReturnToSource(true);
+            }
         }
         else if (returnAfter > 0f && !ProcessingResultReceivers.TryReceive(this,
                      transform.TransformPoint(box.center), pourSource) && Time.time >= returnAfter)
         {
             returnAfter = 0f;
+            bool wasThrown = pourSource == null;
             pourSource = null;
-            ReturnToSource();
+            ReturnToSource(wasThrown);
         }
     }
 
@@ -334,9 +341,10 @@ public sealed class B1CutResult : MonoBehaviour
         if (kind != B1IngredientKind.Herb)
             CombineCutMushroom(visual);
         string id = !defined ? sourceId + "_unclassified" : valid ? sourceId + "_chopped" : "spoiled_material";
+        string materialName = MaterialStorageSlot.MaterialName(gameObject.scene, sourceId);
         Configure(sourceId, id, !defined ? ProcessingMaterialKind.Unclassified :
             valid ? ProcessingMaterialKind.Processed : ProcessingMaterialKind.Spoiled,
-            !defined ? "Unclassified_" + sourceId : valid ? "Chopped_" + sourceId : "SpoiledMaterial",
+            !defined ? "Unclassified " + materialName : valid ? "Chopped " + materialName : "Spoiled " + materialName,
             visual, transform.position, ProcessingMethod.Cutting);
     }
 
@@ -402,6 +410,7 @@ public sealed class B1CutResult : MonoBehaviour
         MaterialKind = outcome;
         WasSuccessfullyProcessed = outcome == ProcessingMaterialKind.Processed;
         gameObject.name = objectName;
+        visual.name = objectName + " Visual";
         originalVisualScale = transform.lossyScale;
         visual.transform.SetParent(transform, false);
 

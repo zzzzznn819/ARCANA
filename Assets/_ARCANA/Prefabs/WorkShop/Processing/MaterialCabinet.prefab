@@ -667,7 +667,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 688194681397867867}
-  m_Text: Rice
+  m_Text: Verdant Herb
   m_OffsetZ: 0
   m_CharacterSize: 0.0035
   m_LineSpacing: 1
@@ -893,7 +893,7 @@ GameObject:
   - component: {fileID: 8556663947976058524}
   - component: {fileID: 3814086409401615133}
   m_Layer: 0
-  m_Name: Model
+  m_Name: Purifycap Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -978,7 +978,7 @@ GameObject:
   - component: {fileID: 8746344478773439523}
   - component: {fileID: 2853174246991053202}
   m_Layer: 0
-  m_Name: Flower_4
+  m_Name: Moonshade Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1327,7 +1327,7 @@ GameObject:
   - component: {fileID: 166074906320909342}
   - component: {fileID: 8284371524643408601}
   m_Layer: 0
-  m_Name: Rice
+  m_Name: Verdant Herb
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1458,7 +1458,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   inventory: {fileID: 9125442020746843256}
-  itemId: rice
+  itemId: verdant_herb
   depositZone: {fileID: 4281206687111742676}
   ingredientPrefab: {fileID: 8651053159709384900, guid: 8110481f71120544592617b00746ddbf, type: 3}
   countDisplay: {fileID: 983138937916578277}
@@ -1933,7 +1933,7 @@ GameObject:
   - component: {fileID: 5468551395571120345}
   - component: {fileID: 6253691038541545201}
   m_Layer: 0
-  m_Name: Arcane Blue Mushroom
+  m_Name: Purifycap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -2064,7 +2064,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   inventory: {fileID: 9125442020746843256}
-  itemId: arcane_blue_mushroom
+  itemId: purifycap
   depositZone: {fileID: 7744173243292415127}
   ingredientPrefab: {fileID: 3508530471896999033, guid: 0d03cc629158f884dba530faa771d431, type: 3}
   countDisplay: {fileID: 5465863725653752132}
@@ -3225,7 +3225,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3424495569597186436}
-  m_Text: Blueflower
+  m_Text: Moonshade
   m_OffsetZ: 0
   m_CharacterSize: 0.0035
   m_LineSpacing: 1
@@ -3356,7 +3356,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4152087619437368167}
-  m_Text: Red Spotted Mushroom
+  m_Text: Shroomveil
   m_OffsetZ: 0
   m_CharacterSize: 0.003
   m_LineSpacing: 1
@@ -3519,7 +3519,7 @@ GameObject:
   - component: {fileID: 8760197162160802225}
   - component: {fileID: 5152888639316749514}
   m_Layer: 0
-  m_Name: Golden Chanterelle
+  m_Name: Mightcap
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3650,7 +3650,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   inventory: {fileID: 9125442020746843256}
-  itemId: golden_chanterelle
+  itemId: mightcap
   depositZone: {fileID: 2425820745766662944}
   ingredientPrefab: {fileID: 3063555825994177430, guid: ab35ba07a6e102549ada59f34cc9a82f, type: 3}
   countDisplay: {fileID: 9151792370117489120}
@@ -3872,7 +3872,7 @@ GameObject:
   - component: {fileID: 5517631705612295905}
   - component: {fileID: 2437289428393350900}
   m_Layer: 0
-  m_Name: Beetroot
+  m_Name: Emberleaf
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4003,7 +4003,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   inventory: {fileID: 9125442020746843256}
-  itemId: beetroot
+  itemId: emberleaf
   depositZone: {fileID: 7300405370498222920}
   ingredientPrefab: {fileID: 1253739612400835105, guid: 652d16d5c0f55634880e11ea0faba808, type: 3}
   countDisplay: {fileID: 4430629768691333463}
@@ -4020,7 +4020,7 @@ GameObject:
   - component: {fileID: 3943538772922692018}
   - component: {fileID: 8704498385312007357}
   m_Layer: 0
-  m_Name: Beet_4
+  m_Name: Emberleaf Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -4179,7 +4179,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4972157269586761111}
-  m_Text: Arcane Blue Mushroom
+  m_Text: Purifycap
   m_OffsetZ: 0
   m_CharacterSize: 0.003
   m_LineSpacing: 1
@@ -5335,7 +5335,7 @@ GameObject:
   - component: {fileID: 1867155671201218462}
   - component: {fileID: 8604630381524039110}
   m_Layer: 0
-  m_Name: Model
+  m_Name: Mightcap Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -5897,7 +5897,7 @@ GameObject:
   - component: {fileID: 6515343508700309051}
   - component: {fileID: 2764401865311893564}
   m_Layer: 0
-  m_Name: Red Spotted Mushroom
+  m_Name: Shroomveil
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6028,7 +6028,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   inventory: {fileID: 9125442020746843256}
-  itemId: red_spotted_mushroom
+  itemId: shroomveil
   depositZone: {fileID: 2299261470291068588}
   ingredientPrefab: {fileID: 2910606837770029803, guid: ac4dd25a1359f694db369b2929c6371f, type: 3}
   countDisplay: {fileID: 100149916654507002}
@@ -6225,7 +6225,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6315221174460116185}
-  m_Text: Golden Chanterelle
+  m_Text: Mightcap
   m_OffsetZ: 0
   m_CharacterSize: 0.003
   m_LineSpacing: 1
@@ -6522,7 +6522,7 @@ GameObject:
   - component: {fileID: 8465153059609073200}
   - component: {fileID: 8576980217290705493}
   m_Layer: 0
-  m_Name: Spider Web
+  m_Name: Spider Silk
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -6903,7 +6903,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 6925296310643586151}
-  m_Text: Beetroot
+  m_Text: Emberleaf
   m_OffsetZ: 0
   m_CharacterSize: 0.0035
   m_LineSpacing: 1
@@ -7960,7 +7960,7 @@ GameObject:
   - component: {fileID: 6129534774136270141}
   - component: {fileID: 228327833000726215}
   m_Layer: 0
-  m_Name: Rice_4
+  m_Name: Verdant Herb Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8046,7 +8046,7 @@ GameObject:
   - component: {fileID: 2317756996695759311}
   - component: {fileID: 8255676642927840946}
   m_Layer: 0
-  m_Name: Model
+  m_Name: Shroomveil Display
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8369,7 +8369,7 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8152438678700114252}
-  m_Text: Spider Web
+  m_Text: Spider Silk
   m_OffsetZ: 0
   m_CharacterSize: 0.0035
   m_LineSpacing: 1
@@ -8739,7 +8739,7 @@ GameObject:
   - component: {fileID: 2233550070760912976}
   - component: {fileID: 2650497122058953603}
   m_Layer: 0
-  m_Name: Blueflower
+  m_Name: Moonshade
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -8870,7 +8870,7 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   inventory: {fileID: 9125442020746843256}
-  itemId: blueflower
+  itemId: moonshade
   depositZone: {fileID: 3378944976613333297}
   ingredientPrefab: {fileID: 8737478724289066557, guid: 45e8e3fd70b72034a8d4d895089e94a1, type: 3}
   countDisplay: {fileID: 5038428442758370694}

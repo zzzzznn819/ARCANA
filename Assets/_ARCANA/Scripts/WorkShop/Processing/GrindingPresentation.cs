@@ -31,7 +31,7 @@ public sealed class GrindingPresentation : MonoBehaviour
         ingredient = herb;
         var settings = herb.GetComponent<B1Ingredient>();
         kind = settings == null ? B1IngredientKind.Herb : settings.Kind;
-        sourceId = settings == null ? "blueflower" : settings.ItemId;
+        sourceId = settings == null ? herb.StorageItemId : settings.ItemId;
         tint = settings == null ? new Color(.54f, .84f, 1f) : settings.CutColor;
         shape = settings == null ? Vector3.one : settings.GrindFragmentScale;
         seat = position;
@@ -119,11 +119,12 @@ public sealed class GrindingPresentation : MonoBehaviour
         ApplyTint(visual);
         string id = kind == B1IngredientKind.Other ? sourceId + "_unclassified" :
             UsesChunks ? "spoiled_material" : sourceId + "_ground";
-        string name = kind == B1IngredientKind.Other ? "Unclassified_" + sourceId :
-            UsesChunks ? "SpoiledMaterial" : "GroundHerb_" + sourceId;
+        string materialName = MaterialStorageSlot.MaterialName(gameObject.scene, sourceId);
+        string resultName = kind == B1IngredientKind.Other ? "Unclassified " + materialName :
+            UsesChunks ? "Spoiled " + materialName : "Ground " + materialName;
         var outcome = kind == B1IngredientKind.Other ? ProcessingMaterialKind.Unclassified :
             UsesChunks ? ProcessingMaterialKind.Spoiled : ProcessingMaterialKind.Processed;
-        result.Configure(sourceId, id, outcome, name, visual, seat, ProcessingMethod.Grinding);
+        result.Configure(sourceId, id, outcome, resultName, visual, seat, ProcessingMethod.Grinding);
         Clear();
         return result;
     }

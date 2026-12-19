@@ -264,7 +264,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e556d26b24e4ce849b8758d3010ad9f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemId: rice
+  itemId: verdant_herb
   kind: 0
   cutColor: {r: 1, g: 0.98, b: 0.63, a: 1}
 --- !u!1001 &2079439039416127798

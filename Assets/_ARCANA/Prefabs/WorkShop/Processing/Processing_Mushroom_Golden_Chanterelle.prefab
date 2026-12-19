@@ -263,7 +263,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e556d26b24e4ce849b8758d3010ad9f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemId: golden_chanterelle
+  itemId: mightcap
   kind: 1
   cutColor: {r: 0.99, g: 0.69, b: 0.22, a: 1}
   boardSnapEuler: {x: 88, y: 0, z: 8}

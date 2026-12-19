@@ -7,21 +7,86 @@ namespace Arcana.Books
     [CreateAssetMenu(menuName = "ARCANA/Magic Book Pages", fileName = "MagicBookPages")]
     public sealed class MagicBookPages : ScriptableObject
     {
-        [Serializable]
-        public class Page
+        public enum Layout { Notes, Contents, Grinding, Cutting, Garden, Formula }
+        [Serializable] public class MaterialInfo
         {
-            [Tooltip("選填。標題會顯示在頁面上方。")]
-            public string title;
-            [TextArea(4, 16), Tooltip("可分行。較長的內容建議分頁，方便在 VR 閱讀。")]
-            public string body;
-            [Tooltip("可直接拖入 PNG 或 JPG。圖片依原比例顯示，可搭配文字。")]
-            public Texture2D image;
+            public string name, id, storageId;
+            public Texture2D picture;
+            public Color tint;
+            public ProcessingMethod method;
+            public string Action => method == ProcessingMethod.Grinding ? "Grind" :
+                method == ProcessingMethod.Cutting ? "Slice" : "Add whole";
         }
 
-        [Header("第 1 頁在右側，翻頁後左 2、右 3，以此類推")]
-        public List<Page> pages = new List<Page> { new Page() };
+        [Serializable] public class Crop
+        {
+            public string name;
+            public Texture2D picture;
+            public Vector2Int humidity, temperature;
+            public int seconds;
+        }
 
-        [Tooltip("可指定支援所需語言的動態字型。留空會嘗試使用裝置上的中文字型。")]
+        [Serializable] public class Page
+        {
+            public string title;
+            public Layout layout;
+            [TextArea(3, 10),Tooltip("配方頁每行一步，可用 {bottle}、{seconds}。")]
+            public string body;
+            [Tooltip("插圖。自訂完整成品圖時請清空液體遮罩。")]
+            public Texture2D image;
+            public Texture2D liquidMask;
+            public Texture2D[] steps;
+            public PotionRecipe recipe;
+            public bool IsRecipe => layout == Layout.Formula && recipe != null;
+        }
+
+        public List<Page> pages = new();
+        public List<MaterialInfo> materials = new();
+        public Crop[] crops;
+        public string[] chapters;
         public Font font;
+        [Range(.8f,1.2f)] public float textScale = 1;
+        [Range(.7f,1.1f)] public float imageScale = 1;
+        public Color buttonColor = new Color(.29f,.13f,.22f);
+        public Color gold = new Color(1f,.8f,.35f);
+        public AudioClip pageTurn;
+        [Range(0,1)] public float pageTurnVolume = .68f;
+        public AudioClip chime;
+        [Range(0,1)] public float volume = .65f;
+        [Range(.3f,2)] public float sparkleSeconds = 1.1f;
+        [Tooltip("Initial units per empty slot in ProcessingTest. Set to zero to disable.")]
+        [Min(0)] public int testStock;
+        public MaterialInfo Material(string id) => materials.Find(m=>m.id==id);
+        public MaterialInfo Stored(string id) => materials.Find(m=>m.storageId==id);
+        public Page At(int number) => number>0 && number<=pages.Count ? pages[number-1] : null;
+
+        public int Chapter(int chapter)
+        {
+            return 1 + pages.FindIndex(p => chapter < 3
+                ? p.layout == (Layout)((int)Layout.Grinding + chapter)
+                : p.IsRecipe && (chapter == 3 ? p.recipe.Kind == PotionKind.Normal :
+                  p.recipe.Kind == PotionKind.Special && Array.IndexOf(p.recipe.ingredientIDs, chapter == 4 ? "lizard_tail" : "spider_web") >= 0));
+        }
+
+        private const string Prefix = "ARCANA.Book.Recipes.v1.";
+        public bool Known(PotionRecipe recipe) => recipe.unlockedByDefault || PlayerPrefs.GetInt(Prefix + recipe.PotionID,0)==1;
+        public event Action Changed;
+        public bool Unlock(Page page)
+        {
+            if (page == null || !page.IsRecipe || Known(page.recipe) || !pages.Contains(page)) return false;
+            PlayerPrefs.SetInt(Prefix + page.recipe.PotionID,1);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+            return true;
+        }
+
+        [ContextMenu("重置圖鑑配方解鎖進度")]
+        public void ResetDiscoveries()
+        {
+            foreach (var page in pages)
+                if (page.IsRecipe) PlayerPrefs.DeleteKey(Prefix + page.recipe.PotionID);
+            PlayerPrefs.Save();
+            Changed?.Invoke();
+        }
     }
 }

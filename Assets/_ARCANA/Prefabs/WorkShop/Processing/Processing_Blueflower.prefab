@@ -251,7 +251,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   visual: {fileID: 2100096138912179825}
-  storageItemId: blueflower
+  storageItemId: moonshade
   cabinetOnly: 0
 --- !u!114 &1232051071995279980
 MonoBehaviour:
@@ -265,7 +265,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e556d26b24e4ce849b8758d3010ad9f6, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemId: blueflower
+  itemId: moonshade
   kind: 0
   cutColor: {r: 0.54, g: 0.84, b: 1, a: 1}
   boardSnapEuler: {x: 0, y: 0, z: 0}
