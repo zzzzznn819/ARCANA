@@ -69,13 +69,37 @@ namespace Arcana.Books
         }
 
         private const string Prefix = "ARCANA.Book.Recipes.v1.";
-        public bool Known(PotionRecipe recipe) => recipe.unlockedByDefault || PlayerPrefs.GetInt(Prefix + recipe.PotionID,0)==1;
+        internal bool IsTestCopy { get; private set; }
+        private static readonly HashSet<string> processingUnlocks = new();
+
+#if UNITY_EDITOR
+        // Runs for every Play, even when the editor skips domain reload.
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void BeginPlaySession() => processingUnlocks.Clear();
+
+        // Only this scene's book and cauldron use the temporary unlocks.
+        internal MagicBookPages ForProcessingTest()
+        {
+            var copy = Instantiate(this);
+            copy.IsTestCopy = true;
+            return copy;
+        }
+#endif
+
+        public bool Known(PotionRecipe recipe) => recipe.unlockedByDefault ||
+            (IsTestCopy ? processingUnlocks.Contains(recipe.PotionID)
+                        : PlayerPrefs.GetInt(Prefix + recipe.PotionID, 0) == 1);
         public event Action Changed;
         public bool Unlock(Page page)
         {
             if (page == null || !page.IsRecipe || Known(page.recipe) || !pages.Contains(page)) return false;
-            PlayerPrefs.SetInt(Prefix + page.recipe.PotionID,1);
-            PlayerPrefs.Save();
+            if (IsTestCopy)
+                processingUnlocks.Add(page.recipe.PotionID);
+            else
+            {
+                PlayerPrefs.SetInt(Prefix + page.recipe.PotionID, 1);
+                PlayerPrefs.Save();
+            }
             Changed?.Invoke();
             return true;
         }
@@ -83,9 +107,14 @@ namespace Arcana.Books
         [ContextMenu("重置圖鑑配方解鎖進度")]
         public void ResetDiscoveries()
         {
-            foreach (var page in pages)
-                if (page.IsRecipe) PlayerPrefs.DeleteKey(Prefix + page.recipe.PotionID);
-            PlayerPrefs.Save();
+            if (IsTestCopy)
+                processingUnlocks.Clear();
+            else
+            {
+                foreach (var page in pages)
+                    if (page.IsRecipe) PlayerPrefs.DeleteKey(Prefix + page.recipe.PotionID);
+                PlayerPrefs.Save();
+            }
             Changed?.Invoke();
         }
     }

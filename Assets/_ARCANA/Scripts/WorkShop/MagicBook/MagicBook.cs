@@ -51,6 +51,10 @@ namespace Arcana.Books
                 return;
             }
 
+#if UNITY_EDITOR
+            if (gameObject.scene.path == "Assets/_ARCANA/Scenes/TestScenes/ProcessingTest.unity")
+                content = content.ForProcessingTest();
+#endif
             var station = GetComponentInParent<WorkshopScale>();
             if (station != null && content.pages.Exists(p => p.IsRecipe))
             {
@@ -135,6 +139,7 @@ namespace Arcana.Books
             recto?.Dispose();
             verso?.Dispose();
             if (ownsFont) Destroy(typeface);
+            if (content != null && content.IsTestCopy) Destroy(content);
         }
 
         private void FontChanged(Font font)

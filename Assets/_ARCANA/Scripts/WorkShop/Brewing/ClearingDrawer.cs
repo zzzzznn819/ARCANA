@@ -3,8 +3,8 @@ using UnityEngine.XR.Interaction.Toolkit;
 
 namespace Arcana.Brewing
 {
-    // A single recoverable tablet. The drawer is mounted on the work table,
-    // while the vapour emitter follows the liquid in the same station.
+    // Reuse the same release, recovery and smoke behaviour for the covered
+    // jar and the original sliding drawer. Only the loose capsule has physics.
     public sealed class ClearingDrawer : MonoBehaviour
     {
         [SerializeField] private XRSimpleInteractable pull;
@@ -19,6 +19,10 @@ namespace Arcana.Brewing
         [SerializeField] private AudioClip openClip, closeClip;
         [SerializeField] private AudioSource mistSource;
 
+        [Header("Closed jar (optional)")]
+        [SerializeField] private XRSimpleInteractable jar;
+        private XRBaseControllerInteractor request;
+
         private Cauldron pot;
         private Rigidbody body;
         private Vector3 closed, previous;
@@ -28,27 +32,55 @@ namespace Arcana.Brewing
 
         public bool HoldingPill => pill.isSelected;
         public Vector3 GuidePoint => HoldingPill || loose ? pot.Liquid.transform.position :
-            open ? seat.position : pull.transform.position;
+            jar != null ? jar.transform.position : open ? seat.position : pull.transform.position;
 
         private void Awake()
         {
             pot = GetComponentInParent<Cauldron>();
-            closed = tray.localPosition;
+            if (tray != null) closed = tray.localPosition;
             body = pill.GetComponent<Rigidbody>();
         }
 
         private void OnEnable()
         {
-            pull.selectEntered.AddListener(Pull);
+            if (jar != null) jar.selectEntered.AddListener(RequestCapsule);
+            else pull.selectEntered.AddListener(Pull);
             pill.selectEntered.AddListener(Take);
             pill.selectExited.AddListener(Release);
         }
 
         private void OnDisable()
         {
-            pull.selectEntered.RemoveListener(Pull);
+            request = null;
+            if (jar != null) jar.selectEntered.RemoveListener(RequestCapsule);
+            else pull.selectEntered.RemoveListener(Pull);
             pill.selectEntered.RemoveListener(Take);
             pill.selectExited.RemoveListener(Release);
+        }
+
+        private void RequestCapsule(SelectEnterEventArgs args)
+        {
+            if (args.interactorObject is XRBaseControllerInteractor hand &&
+                hand.xrController != null && hand.xrController.selectInteractionState.activatedThisFrame)
+                request = hand;
+        }
+
+        private void HandOff()
+        {
+            // Transfer after XRI has finished selecting the stationary jar.
+            var hand = request;
+            request = null;
+            if (hand == null || !hand.IsSelecting(jar)) return;
+            var manager = jar.interactionManager;
+            manager.SelectExit((IXRSelectInteractor)hand, jar);
+            if (HoldingPill || hand.hasSelection || !hand.xrController.selectInteractionState.active) return;
+            if (loose) ReturnPill();
+            var grip = hand.GetAttachTransform(jar);
+            pill.transform.SetPositionAndRotation(grip.position, grip.rotation);
+            pill.gameObject.SetActive(true);
+            if (manager.IsSelectPossible(hand, pill))
+                manager.SelectEnter((IXRSelectInteractor)hand, pill);
+            if (!HoldingPill) pill.gameObject.SetActive(false);
         }
 
         private void Pull(SelectEnterEventArgs args) => Toggle();
@@ -116,7 +148,7 @@ namespace Arcana.Brewing
             return point.y >= liquid.Waterline - liquid.Depth && liquid.InFootprint(point);
         }
 
-        private void LateUpdate()
+        private void SlideDrawer()
         {
             foreach (var hover in pull.interactorsHovering)
             {
@@ -129,13 +161,18 @@ namespace Arcana.Brewing
             }
             slide = Mathf.MoveTowards(slide, open ? 1 : 0, Time.deltaTime * 2.8f);
             tray.localPosition = closed + Vector3.back * (travel * Mathf.SmoothStep(0, 1, slide));
-            if (HoldingPill) return;
-            if (!loose)
+            if (!HoldingPill && !loose)
             {
                 if (open || slide == 0) pill.gameObject.SetActive(open);
                 pill.enabled = slide == 1;
-                return;
             }
+        }
+
+        private void LateUpdate()
+        {
+            if (jar != null) HandOff();
+            else SlideDrawer();
+            if (!loose || HoldingPill) return;
 
             Vector3 point = pill.transform.position;
             looseTime += Time.deltaTime;
