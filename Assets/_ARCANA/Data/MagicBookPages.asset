@@ -1,0 +1,614 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e1c18f06d31459e9069095054bb02a8, type: 3}
+  m_Name: MagicBookPages
+  m_EditorClassIdentifier: 
+  pages:
+  - title: Potions
+    layout: 1
+    body: ALCHEMY   /   FIELD GUIDE
+    image: {fileID: 0}
+    liquidMask: {fileID: 0}
+    steps: []
+    recipe:
+      ingredientIDs: []
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 1, g: 1, b: 1, a: 1}
+      id: 
+      unlockedByDefault: 0
+      autoMix: 0
+      bottle: 0
+  - title: Grinding Herbs
+    layout: 2
+    body: 'Take a herb from the cabinet.
+
+      Release it inside the mortar.
+
+      Hold
+      the pestle. Grind in circles.
+
+      Keep grinding until powder forms.
+
+      Lift
+      the powder and drop it in the pot.'
+    image: {fileID: 0}
+    liquidMask: {fileID: 0}
+    steps:
+    - {fileID: 2800000, guid: b852f2b1372bc0a46b9ece46df995044, type: 3}
+    - {fileID: 2800000, guid: e9f6d24b1c00796438dfddbd45e0ee57, type: 3}
+    - {fileID: 2800000, guid: 0d0300c1b9d394743ae4a0ca3f516df5, type: 3}
+    - {fileID: 2800000, guid: a1825b23356df874583ee8587bc31eed, type: 3}
+    - {fileID: 2800000, guid: 96798500b29cb874480f5f2ed2964cda, type: 3}
+    recipe:
+      ingredientIDs: []
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 1, g: 1, b: 1, a: 1}
+      id: 
+      unlockedByDefault: 0
+      autoMix: 0
+      bottle: 0
+  - title: Slicing Mushrooms
+    layout: 3
+    body: 'Take a mushroom from the cabinet.
+
+      Place it on the cutting board.
+
+      Lift
+      the knife and cut three times.
+
+      Pick up the sliced mushroom.
+
+      Drop
+      the slices into the pot.'
+    image: {fileID: 0}
+    liquidMask: {fileID: 0}
+    steps:
+    - {fileID: 2800000, guid: 1adc72c6616b5394f924d71427e9cc7c, type: 3}
+    - {fileID: 2800000, guid: 7b8177ea3461bbc4799a5e96eaaf80a0, type: 3}
+    - {fileID: 2800000, guid: 9fc8f2591a2bf53438a43d2b9ab63e22, type: 3}
+    - {fileID: 2800000, guid: a2601fc902099f24db6eac387cec7166, type: 3}
+    - {fileID: 2800000, guid: 96798500b29cb874480f5f2ed2964cda, type: 3}
+    recipe:
+      ingredientIDs: []
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 1, g: 1, b: 1, a: 1}
+      id: 
+      unlockedByDefault: 0
+      autoMix: 0
+      bottle: 0
+  - title: Growing Mushrooms
+    layout: 4
+    body: 
+    image: {fileID: 0}
+    liquidMask: {fileID: 0}
+    steps: []
+    recipe:
+      ingredientIDs: []
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 1, g: 1, b: 1, a: 1}
+      id: 
+      unlockedByDefault: 0
+      autoMix: 0
+      bottle: 0
+  - title: Antidote Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both to the cauldron.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: c35c8c7a09162284fae769677930b85f, type: 3}
+    liquidMask: {fileID: 2800000, guid: 33f7e7c6777614b40ba81fd5666fa0a3, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - verdant_herb
+      - purifycap
+      potionPrefab: {fileID: 8188685868525420989, guid: 1ffd7167c9efb1049a4c53c7365d1150, type: 3}
+      liquidColor: {r: 0.7372549, g: 0.7058824, b: 0.88235295, a: 1}
+      id: 
+      unlockedByDefault: 1
+      autoMix: 0
+      bottle: 0
+  - title: Healing Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both to the cauldron.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: c35c8c7a09162284fae769677930b85f, type: 3}
+    liquidMask: {fileID: 2800000, guid: 33f7e7c6777614b40ba81fd5666fa0a3, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - verdant_herb
+      - mightcap
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.5980392, g: 0.845098, b: 0.3156863, a: 1}
+      id: healing_potion
+      unlockedByDefault: 1
+      autoMix: 1
+      bottle: 0
+  - title: Strength Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both to the cauldron.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: c35c8c7a09162284fae769677930b85f, type: 3}
+    liquidMask: {fileID: 2800000, guid: 33f7e7c6777614b40ba81fd5666fa0a3, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - emberleaf
+      - purifycap
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.5647059, g: 0.36078432, b: 0.56666666, a: 1}
+      id: strength_potion
+      unlockedByDefault: 1
+      autoMix: 1
+      bottle: 0
+  - title: Speed Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both to the cauldron.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: c35c8c7a09162284fae769677930b85f, type: 3}
+    liquidMask: {fileID: 2800000, guid: 33f7e7c6777614b40ba81fd5666fa0a3, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - emberleaf
+      - mightcap
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 1, g: 0.52156866, b: 0.12745099, a: 1}
+      id: speed_potion
+      unlockedByDefault: 1
+      autoMix: 1
+      bottle: 0
+  - title: Invisibility Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both to the cauldron.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: c35c8c7a09162284fae769677930b85f, type: 3}
+    liquidMask: {fileID: 2800000, guid: 33f7e7c6777614b40ba81fd5666fa0a3, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - moonshade
+      - purifycap
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.42156863, g: 0.37843138, b: 1, a: 1}
+      id: invisibility_potion
+      unlockedByDefault: 1
+      autoMix: 1
+      bottle: 0
+  - title: Supreme Antidote
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the lizard tail.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - verdant_herb
+      - purifycap
+      - lizard_tail
+      potionPrefab: {fileID: 457615753582124398, guid: 7c0c53dfaf780ab4786c523ca25d4a07, type: 3}
+      liquidColor: {r: 0.07058824, g: 0.8, b: 0.5176471, a: 1}
+      id: 
+      unlockedByDefault: 0
+      autoMix: 0
+      bottle: 1
+  - title: Regeneration Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the lizard tail.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - verdant_herb
+      - mightcap
+      - lizard_tail
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.4452941, g: 0.8994902, b: 0.3492157, a: 1}
+      id: regeneration_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  - title: Greater Strength
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the lizard tail.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - emberleaf
+      - purifycap
+      - lizard_tail
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.42462748, g: 0.5992157, b: 0.5048235, a: 1}
+      id: greater_strength_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  - title: Haste Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the lizard tail.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - emberleaf
+      - mightcap
+      - lizard_tail
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.6945098, g: 0.69890195, b: 0.2325098, a: 1}
+      id: haste_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  - title: Shadow Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the lizard tail.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - moonshade
+      - purifycap
+      - lizard_tail
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.33588237, g: 0.6101569, b: 0.7734902, a: 1}
+      id: shadow_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  - title: Venom Absorption
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the spider silk.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - verdant_herb
+      - purifycap
+      - spider_web
+      potionPrefab: {fileID: 1702460258305204541, guid: 2f48bfd4f89963a4080a5b294bb38c34, type: 3}
+      liquidColor: {r: 1, g: 0.5803922, b: 0.101960786, a: 1}
+      id: 
+      unlockedByDefault: 0
+      autoMix: 0
+      bottle: 1
+  - title: Silk Bandage Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the spider silk.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - verdant_herb
+      - mightcap
+      - spider_web
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.7492941, g: 0.70874506, b: 0.48035294, a: 1}
+      id: silk_bandage_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  - title: Spider Strength
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the spider silk.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - emberleaf
+      - purifycap
+      - spider_web
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.72862744, g: 0.4084706, b: 0.63596076, a: 1}
+      id: spider_strength_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  - title: Climbing Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the spider silk.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - emberleaf
+      - mightcap
+      - spider_web
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.9985098, g: 0.5081569, b: 0.36364707, a: 1}
+      id: climbing_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  - title: Silence Potion
+    layout: 5
+    body: 'Grind the herb. Slice the cap.
+
+      Add both and the spider silk.
+
+      Open
+      the tap. Let it fill.
+
+      Pump the bellows twice.
+
+      Stir with the spoon
+      for {seconds} s.
+
+      Dip an open {bottle} bottle. Lift.'
+    image: {fileID: 2800000, guid: 04a729a3e1085ed4cb6cc26825bafd45, type: 3}
+    liquidMask: {fileID: 2800000, guid: cd32fa91e5b3c034b94ca4d4e4b75610, type: 3}
+    steps: []
+    recipe:
+      ingredientIDs:
+      - moonshade
+      - purifycap
+      - spider_web
+      potionPrefab: {fileID: 0}
+      liquidColor: {r: 0.6398823, g: 0.41941178, b: 0.90462744, a: 1}
+      id: silence_potion
+      unlockedByDefault: 0
+      autoMix: 1
+      bottle: 1
+  materials:
+  - name: Verdant Herb
+    id: verdant_herb
+    storageId: verdant_herb
+    picture: {fileID: 2800000, guid: b852f2b1372bc0a46b9ece46df995044, type: 3}
+    tint: {r: 0.19607843, g: 0.8627451, b: 0.50980395, a: 1}
+    method: 1
+  - name: Emberleaf
+    id: emberleaf
+    storageId: emberleaf
+    picture: {fileID: 2800000, guid: 395ae0df487d6284c8dedf158551bad9, type: 3}
+    tint: {r: 1, g: 0.21568628, b: 0.13333334, a: 1}
+    method: 1
+  - name: Moonshade
+    id: moonshade
+    storageId: moonshade
+    picture: {fileID: 2800000, guid: 80d27668f868ef145acbcb0525b4cbfd, type: 3}
+    tint: {r: 0.7137255, g: 0.2509804, b: 1, a: 1}
+    method: 1
+  - name: Purifycap
+    id: purifycap
+    storageId: purifycap
+    picture: {fileID: 2800000, guid: 1adc72c6616b5394f924d71427e9cc7c, type: 3}
+    tint: {r: 0.12941177, g: 0.5058824, b: 1, a: 1}
+    method: 2
+  - name: Mightcap
+    id: mightcap
+    storageId: mightcap
+    picture: {fileID: 2800000, guid: 7f521aa80bb27b744870ed629549064b, type: 3}
+    tint: {r: 1, g: 0.827451, b: 0.12156863, a: 1}
+    method: 2
+  - name: Shroomveil
+    id: shroomveil
+    storageId: shroomveil
+    picture: {fileID: 2800000, guid: 9ff9c121f6f0461409ef6330970c1cee, type: 3}
+    tint: {r: 0.72156864, g: 0.14117648, b: 0.2, a: 1}
+    method: 2
+  - name: Lizard Tail
+    id: lizard_tail
+    storageId: lizard_tail
+    picture: {fileID: 2800000, guid: fa45b808119117744b3698ef1eecf72e, type: 3}
+    tint: {r: 0.19607843, g: 0.9882353, b: 0.40392157, a: 1}
+    method: 0
+  - name: Spider Silk
+    id: spider_web
+    storageId: spider_web
+    picture: {fileID: 2800000, guid: c22fc31da876e704c9bd6c46e0bc4f92, type: 3}
+    tint: {r: 0.99607843, g: 0.4862745, b: 0.7490196, a: 1}
+    method: 0
+  crops:
+  - name: Mightcap
+    picture: {fileID: 2800000, guid: 7f521aa80bb27b744870ed629549064b, type: 3}
+    humidity: {x: 60, y: 70}
+    temperature: {x: 16, y: 22}
+    seconds: 10
+  - name: Purifycap
+    picture: {fileID: 2800000, guid: 1adc72c6616b5394f924d71427e9cc7c, type: 3}
+    humidity: {x: 65, y: 75}
+    temperature: {x: 20, y: 24}
+    seconds: 10
+  - name: Shroomveil
+    picture: {fileID: 2800000, guid: 9ff9c121f6f0461409ef6330970c1cee, type: 3}
+    humidity: {x: 75, y: 80}
+    temperature: {x: 22, y: 28}
+    seconds: 10
+  chapters:
+  - Grinding Herbs
+  - Slicing Mushrooms
+  - Growing Mushrooms
+  - Basic Potions
+  - Lizard Tail Elixirs
+  - Spider Silk Elixirs
+  font: {fileID: 0}
+  textScale: 1.06
+  imageScale: 1
+  buttonColor: {r: 0.29, g: 0.13, b: 0.22, a: 1}
+  gold: {r: 1, g: 0.8, b: 0.35, a: 1}
+  pageTurn: {fileID: 8300000, guid: efb4d36dd9584753814e4ae8c9d31097, type: 3}
+  pageTurnVolume: 0.68
+  chime: {fileID: 8300000, guid: 0cf5a2a00e571c44ba3d5cb59726154b, type: 3}
+  volume: 0.65
+  sparkleSeconds: 1.1
+  testStock: 10

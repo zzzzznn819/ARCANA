@@ -1,0 +1,19 @@
+ARCANA — Empty bottle models
+
+Normal_Empty_Bottle / Normal_Display_Bottle
+RPG Potions by Visthétique
+https://sketchfab.com/3d-models/rpg-potions-fb88bb4b83ca46b1a32e81fed364d542
+Source in this project: ../potion/rpg_potions.glb
+Uses the original StrengthBottle glass, metal chain and stopper. The Magic4
+liquid is omitted. The stopper is mounted separately for interaction.
+
+Special_Empty_Bottle / Special_Display_Bottle
+Swirly Potion Bottle by DogOnAKeyboard
+https://sketchfab.com/3d-models/swirly-potion-bottle-7bbc8779c07c45abadc298bf1c141731
+Source in this project: ../potion/swirly_potion_bottle.glb
+The existing mesh was baked in its rest pose and split at the cork_1 bone.
+The glass, neck, ribbon and cork retain the original UVs and potion_mat.
+The liquid surface, tinted interior fill and floating symbol are omitted.
+
+Both original models are credited under CC BY 4.0 in their glTF metadata.
+https://creativecommons.org/licenses/by/4.0/
