@@ -12,6 +12,7 @@ internal static class InstallMushroomGreenhouse
     private const string Models = "Assets/_ARCANA/Models/Garden/Backyard/low_poly_mushrooms/Models/";
     private const string Art = "Assets/_ARCANA/Materials/Garden";
     private const string RootName = "Mushroom Cultivation";
+    private const float ClimateCharacterSize = .011f;
 
     [InitializeOnLoadMethod]
     private static void Schedule() => EditorApplication.delayCall += Install;
@@ -23,7 +24,7 @@ internal static class InstallMushroomGreenhouse
         Install();
         var greenhouse = UnityEngine.Object.FindFirstObjectByType<MushroomGreenhouse>();
         if (!greenhouse || greenhouse.GetComponentsInChildren<XRSimpleInteractable>().Length != 2 ||
-            greenhouse.GetComponentsInChildren<TextMesh>().Any(text => !text.font || !text.font.HasCharacter('溫')))
+            greenhouse.GetComponentsInChildren<TextMesh>().Any(text => !text.font || !text.font.HasCharacter('T') || !text.font.HasCharacter('H')))
             throw new InvalidOperationException("Mushroom greenhouse scene validation failed.");
         Debug.Log("Mushroom greenhouse scene validated: 2 XR dials and assigned display fonts.");
     }
@@ -45,20 +46,29 @@ internal static class InstallMushroomGreenhouse
             var existingScreen = (TextMesh)fields.FindProperty("readout").objectReferenceValue;
             var font = LoadDisplayFont();
             bool alreadyDirty = scene.isDirty;
-            bool alreadyChinese = existingScreen.font == font && existingScreen.text.StartsWith("溫度", StringComparison.Ordinal);
-            if (existingScreen.transform.parent.name == "Raised Climate Panel" && alreadyChinese)
+            string climateText = $"Temperature {controller.temperature:0.0} °C\nHumidity {controller.humidity:0.0}%";
+            bool alreadyConfigured = existingScreen.font == font &&
+                (existingScreen.text.StartsWith("Temperature", StringComparison.Ordinal) ||
+                 existingScreen.text.StartsWith("溫度", StringComparison.Ordinal));
+            if (alreadyConfigured)
+            {
+                if (existingScreen.text != climateText) existingScreen.text = climateText;
+                if (!Mathf.Approximately(existingScreen.characterSize, ClimateCharacterSize))
+                    existingScreen.characterSize = ClimateCharacterSize;
+            }
+            if (existingScreen.transform.parent.name == "Raised Climate Panel" && alreadyConfigured)
             {
                 ApplyPanelMaterial(existingScreen);
                 return;
             }
-            if (alreadyDirty && !alreadyChinese)
+            if (alreadyDirty && !alreadyConfigured)
                 return;
 
             Undo.RecordObject(existingScreen.transform, "Raise climate display");
             var backing = existingScreen.transform.parent.Find("Display");
             if (backing) Undo.RecordObject(backing, "Raise climate display backing");
             MountDisplay(existingScreen);
-            if (alreadyChinese)
+            if (alreadyConfigured)
             {
                 EditorSceneManager.MarkSceneDirty(scene);
                 if (!alreadyDirty && !EditorSceneManager.SaveScene(scene))
@@ -83,14 +93,15 @@ internal static class InstallMushroomGreenhouse
                 humidityField.floatValue = 65f;
             fields.ApplyModifiedProperties();
             ApplyFont(existingScreen);
+            existingScreen.characterSize = ClimateCharacterSize;
+            existingScreen.text = $"Temperature {controller.temperature:0.0} °C\nHumidity {controller.humidity:0.0}%";
             ApplyPanelMaterial(existingScreen);
-            existingScreen.text = $"溫度 {controller.temperature:0.0} °C\n濕度 {controller.humidity:0.0}%";
             foreach (var label in existing.GetComponentsInChildren<TextMesh>(true))
                 if (label != existingScreen) label.gameObject.SetActive(false);
             EditorSceneManager.MarkSceneDirty(scene);
             if (!EditorSceneManager.SaveScene(scene))
-                throw new InvalidOperationException("Could not save Chinese climate display.");
-            Debug.Log("Mushroom climate updated: three ranges, 10-second growth and Chinese display.");
+                throw new InvalidOperationException("Could not save English climate display.");
+            Debug.Log("Mushroom climate updated: three ranges, 10-second growth and English display.");
             return;
         }
         if (scene.isDirty)
@@ -143,7 +154,7 @@ internal static class InstallMushroomGreenhouse
         Shape(console, "Housing", PrimitiveType.Cube, new Vector3(0,1.18f,0), new Vector3(.75f,.50f,.22f), wood);
         Shape(console, "Brass bezel", PrimitiveType.Cube, new Vector3(0,1.18f,-.114f), new Vector3(.71f,.46f,.025f), metal, false);
         Shape(console, "Display", PrimitiveType.Cube, new Vector3(0,1.33f,-.131f), new Vector3(.65f,.16f,.015f), glass, false);
-        var screen = Text(console, new Vector3(0,1.33f,-.143f), "", .039f);
+        var screen = Text(console, new Vector3(0,1.33f,-.143f), "", ClimateCharacterSize);
         MountDisplay(screen);
         var temperature = Dial(console, -.176f, "Temperature knob", amber, metal);
         var humidity = Dial(console, .176f, "Humidity knob", aqua, metal);
@@ -278,7 +289,7 @@ internal static class InstallMushroomGreenhouse
     private static Font LoadDisplayFont()
     {
         var font = Resources.Load<Font>("Garden/NotoSansCJKtc-Regular");
-        if (!font) throw new InvalidOperationException("Traditional Chinese display font is missing.");
+        if (!font) throw new InvalidOperationException("Climate display font is missing.");
         return font;
     }
 

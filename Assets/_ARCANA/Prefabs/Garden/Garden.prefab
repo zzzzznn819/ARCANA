@@ -3683,9 +3683,9 @@ TextMesh:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7193264635775779562}
-  m_Text: "\u6EAB\u5EA6 17.0 \xB0C\n\u6FD5\u5EA6 65.0%"
+  m_Text: "Temperature 17.0 \xB0C\nHumidity 65.0%"
   m_OffsetZ: 0
-  m_CharacterSize: 0.039
+  m_CharacterSize: 0.011
   m_LineSpacing: 1
   m_Anchor: 4
   m_Alignment: 1

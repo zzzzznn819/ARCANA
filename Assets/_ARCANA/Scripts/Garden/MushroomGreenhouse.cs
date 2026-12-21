@@ -335,7 +335,7 @@ public sealed class MushroomGreenhouse : MonoBehaviour
 
     private void UpdateReadout()
     {
-        string text = $"溫度 {temperature:0.0} °C\n濕度 {humidity:0.0}%";
+        string text = $"Temperature {temperature:0.0} °C\nHumidity {humidity:0.0}%";
         if (displayed == text) return;
         displayed = text;
         readout.text = text;
