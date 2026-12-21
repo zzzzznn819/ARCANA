@@ -33,6 +33,7 @@ public sealed class XRGrabAudioFeedback : MonoBehaviour
     }
 
     [SerializeField] private XRInteractionManager interactionManager;
+    [SerializeField] private Transform workshopRoot;
     [SerializeField] private SoundProfile[] profiles = Array.Empty<SoundProfile>();
     [SerializeField] private CategoryOverride[] categoryOverrides = Array.Empty<CategoryOverride>();
     [SerializeField, Range(0f, .12f)] private float pitchVariation = .035f;
@@ -107,11 +108,21 @@ public sealed class XRGrabAudioFeedback : MonoBehaviour
 
     private void Watch(IXRInteractable interactable)
     {
-        if (interactable is XRGrabInteractable grab && grab.gameObject.scene == gameObject.scene && observed.Add(grab))
+        if (interactable is XRGrabInteractable grab && grab.gameObject.scene == gameObject.scene &&
+            IsWorkshopItem(grab) && observed.Add(grab))
         {
             grab.firstSelectEntered.AddListener(PickedUp);
             grab.lastSelectExited.AddListener(ReleasedByPlayer);
         }
+    }
+
+    private bool IsWorkshopItem(XRGrabInteractable grab)
+    {
+        // Workshop items can become scene roots when held, dispensed, processed or broken.
+        return workshopRoot == null || grab.transform.IsChildOf(workshopRoot) ||
+               grab.TryGetComponent<ProcessingHerb>(out _) || grab.TryGetComponent<B1CutResult>(out _) ||
+               grab.TryGetComponent<ProcessingBowl>(out _) || grab.TryGetComponent<BrokenBowlGroup>(out _) ||
+               grab.TryGetComponent<WorkshopStationTool>(out _) || grab is Arcana.Brewing.EmptyBottle;
     }
 
     private void Unsubscribe(XRGrabInteractable grab)
