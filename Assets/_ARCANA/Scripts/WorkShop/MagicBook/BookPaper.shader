@@ -161,7 +161,7 @@ Shader "ARCANA/Book Paper"
                         float tag=max(max(abs(p.y)-70,x-304),abs(p.y)+x-344);
                         if(tag<0)baseCol=lerp(_Button.rgb,float3(.025,.23,.167),_Focus==7?1:0);
                         if(abs(tag+8)<3 || abs(tag)<2)baseCol=_Gold.rgb;
-                        p.x+=201;
+                        p.x+=230;
                         float shackle=length(float2(p.x,max(0,p.y-13)));
                         if((abs(shackle-17)<4 && p.y>1) || max(abs(p.x)-26,abs(p.y+10)-20)<0)
                             baseCol=_Gold.rgb;
