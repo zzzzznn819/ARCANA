@@ -611,4 +611,4 @@ MonoBehaviour:
   chime: {fileID: 8300000, guid: 0cf5a2a00e571c44ba3d5cb59726154b, type: 3}
   volume: 0.65
   sparkleSeconds: 1.1
-  testStock: 10
+  testStock: 0

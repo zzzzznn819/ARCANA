@@ -42,9 +42,9 @@ internal static class InstallHerbGarden
             .OrderBy(item => Vector3.Distance(item.position, can.position)).ToArray();
         var kinds = new[]
         {
-            LoadCrop(layout, all, shelves, 0, "Beet", "Beet", new[] { 1, 3, 4 }, new Vector2(1.4f, 2.2f)),
-            LoadCrop(layout, all, shelves, 1, "BlueFlower", "Flower", new[] { 1, 2, 4 }, new Vector2(2.15f, 3.15f)),
-            LoadCrop(layout, all, shelves, 2, "Rice", "Rice", new[] { 1, 3, 4 }, new Vector2(3.15f, 4.4f))
+            LoadCrop(layout, all, shelves, 0, "Beet", "Beet", "emberleaf", new[] { 1, 3, 4 }, new Vector2(1.4f, 2.2f)),
+            LoadCrop(layout, all, shelves, 1, "BlueFlower", "Flower", "moonshade", new[] { 1, 2, 4 }, new Vector2(2.15f, 3.15f)),
+            LoadCrop(layout, all, shelves, 2, "Rice", "Rice", "verdant_herb", new[] { 1, 3, 4 }, new Vector2(3.15f, 4.4f))
         };
 
         if (tiles.Length == 9)
@@ -97,7 +97,7 @@ internal static class InstallHerbGarden
         Debug.Log("Herb garden installed: 18 soil plots, three seed packets, nine staged models, tilting watering can. Saved=" + saved);
     }
 
-    private static HerbGarden.Crop LoadCrop(Transform layout, Transform[] all, Transform[] shelves, int shelf, string packet, string plant, int[] stages, Vector2 range)
+    private static HerbGarden.Crop LoadCrop(Transform layout, Transform[] all, Transform[] shelves, int shelf, string packet, string plant, string storageId, int[] stages, Vector2 range)
     {
         string name = "SeedPacket_" + packet;
         var models = stages.Select(stage => AssetDatabase.LoadAssetAtPath<GameObject>(
@@ -120,7 +120,7 @@ internal static class InstallHerbGarden
             var offset = shelf == 0 ? shelves[shelf].right * .18f : Vector3.zero;
             bag.transform.SetPositionAndRotation(new Vector3(bounds.center.x,bounds.max.y + .012f,bounds.center.z) + offset, shelves[shelf].rotation);
         }
-        return new HerbGarden.Crop { packet = bag, stages = models, waterRange = range };
+        return new HerbGarden.Crop { packet = bag, storageItemId = storageId, stages = models, waterRange = range };
     }
 
     private static bool IsModel(Transform item, string name)

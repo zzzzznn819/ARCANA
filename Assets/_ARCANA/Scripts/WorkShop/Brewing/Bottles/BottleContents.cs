@@ -17,6 +17,7 @@ namespace Arcana.Brewing
         public PotionKind BottleKind => bottleKind;
         public Vector3 MouthPosition => mouth.position;
         public bool IsFull => !string.IsNullOrEmpty(PotionID);
+        public bool IsDeliverable => IsFull && cork != null && !cork.IsOpen;
         public GameObject PotionPrefab { get; private set; }
         public string PotionID { get; private set; }
         public Color LiquidColor { get; private set; }
@@ -123,6 +124,13 @@ namespace Arcana.Brewing
             PotionPrefab = recipe.potionPrefab;
             PotionID = recipe.PotionID;
             FilledKind = recipe.Kind;
+            if (recipe.TryGetShopPotionType(out var type))
+            {
+                if (!TryGetComponent<PotionItem>(out var item))
+                    item = gameObject.AddComponent<PotionItem>();
+                item.potionType = type;
+                item.reward_per_potion = GameManager.GetOrderReward(recipe.Kind == PotionKind.Special);
+            }
             LiquidColor = color;
             var properties = new MaterialPropertyBlock();
             properties.SetColor("_Color", LiquidColor);

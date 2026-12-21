@@ -13,6 +13,7 @@ namespace Arcana.Brewing
         [SerializeField, Range(0, 2)] private float flow = 1f;
         [SerializeField, Min(0.01f)] private float usableRadius = 1.24f;
         [SerializeField, Min(0.01f)] private float usableDepth = 2.20f;
+        [SerializeField, Min(0.01f)] private float maxRise = .21f;
 
         private MaterialPropertyBlock properties;
         private Vector3 fullScale;
@@ -23,7 +24,7 @@ namespace Arcana.Brewing
         private float phase;
         public float SurfaceY => surface.transform.position.y;
         public float Waterline => transform.position.y + heightOffset;
-        public float Rise => Mathf.Min(.21f, Depth * .45f);
+        public float Rise => Mathf.Min(maxRise, Depth * .45f);
         public float Depth => usableDepth + heightOffset;
         public bool IsVisible => surface.gameObject.activeSelf;
 

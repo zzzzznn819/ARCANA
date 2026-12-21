@@ -20,13 +20,21 @@ public enum PotionType
     tracking_potion,
     suspended_thread_potion,
     spider_armor_potion,
-    phantom_sound_potion
+    phantom_sound_potion,
+    supreme_antidote_potion,
+    regeneration_potion,
+    greater_strength_potion,
+    haste_potion,
+    shadow_potion,
+    venom_absorption_potion
 }
 
 public class PotionItem : MonoBehaviour
 {
     [Header("Potion Information")]
     public PotionType potionType;
+
+    public bool CanDeliver => !TryGetComponent<Arcana.Brewing.BottleContents>(out var bottle) || bottle.IsDeliverable;
 
     [Header("Order Reward")]
     public int reward_per_potion = 10;

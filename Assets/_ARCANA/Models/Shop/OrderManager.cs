@@ -75,6 +75,17 @@ public class OrderManager : MonoBehaviour
         // 不檢查種子解鎖狀態
         // 訂單固定只使用以下五種藥水
 
+        var book = FindFirstObjectByType<Arcana.Books.MagicBook>();
+        if (book != null && book.Content != null)
+        {
+            var available = new List<PotionType>();
+            foreach (var page in book.Content.pages)
+                if (page.IsRecipe && book.Content.Known(page.recipe) &&
+                    page.recipe.TryGetShopPotionType(out var type) && !available.Contains(type))
+                    available.Add(type);
+            return available;
+        }
+
         return new List<PotionType>
         {
             PotionType.antidote_potion,
@@ -399,7 +410,12 @@ public class OrderManager : MonoBehaviour
                 return "Invisibility Potion";
 
             default:
-                return type.ToString();
+                var book = FindFirstObjectByType<Arcana.Books.MagicBook>();
+                if (book != null && book.Content != null)
+                    foreach (var page in book.Content.pages)
+                        if (page.IsRecipe && page.recipe.TryGetShopPotionType(out var recipeType) && recipeType == type)
+                            return page.title;
+                return System.Globalization.CultureInfo.InvariantCulture.TextInfo.ToTitleCase(type.ToString().Replace('_', ' '));
         }
     }
 }

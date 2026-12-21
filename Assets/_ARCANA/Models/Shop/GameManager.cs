@@ -163,11 +163,13 @@ public class GameManager : MonoBehaviour
     // Order System
     // =========================
 
+    public static int GetOrderReward(bool special) => special ? 80 : 30;
+
     public void CompleteOrder(bool special, int amount = 1)
     {
         if (amount <= 0) return;
 
-        int reward = special ? 80 : 30;
+        int reward = GetOrderReward(special);
 
         AddCoins(reward * amount);
 

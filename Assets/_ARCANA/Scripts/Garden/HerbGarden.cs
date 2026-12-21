@@ -9,6 +9,7 @@ public sealed class HerbGarden : MonoBehaviour
     public sealed class Crop
     {
         public GameObject packet;
+        public string storageItemId;
         public GameObject[] stages;
         public Vector2 waterRange;
     }
@@ -285,6 +286,7 @@ public sealed class HerbGarden : MonoBehaviour
         var outline = MushroomGreenhouse.MakeOutline(crop.transform, crop.transform.GetChild(0), glow);
         outline.SetActive(true);
         var grab = MakeGrabbable(crop);
+        MaterialStorageSlot.BindHarvest(crop, plot.crop.storageItemId, crop.transform.GetChild(0));
         grab.selectEntered.AddListener(_ =>
         {
             if (plot.visual != crop) return;

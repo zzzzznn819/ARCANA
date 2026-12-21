@@ -23,6 +23,13 @@ namespace Arcana.Books
         private readonly TextGenerator generator = new TextGenerator();
         private readonly int paperVertices, paperIndices;
         private MagicBookPages.Page page;
+        private string unlockFeedback;
+
+        internal void ShowUnlockError(string message)
+        {
+            unlockFeedback = message;
+            RefreshText();
+        }
         private int number;
         private Rect textArea;
         private MagicBookPages book;
@@ -72,6 +79,7 @@ namespace Arcana.Books
         internal void Print(MagicBookPages collection, int index, bool canTurn)
         {
             book = collection;
+            unlockFeedback = null;
             material.SetFloat("_Burst", -1);
             material.SetFloat("_Duration", book.sparkleSeconds);
             material.SetColor("_Button", book.buttonColor);

@@ -35,6 +35,7 @@ namespace Arcana.Books
         private int spread, direction;
         private float elapsed;
 
+        public MagicBookPages Content => content;
         public int LeftPage => spread * 2;
         public int RightPage => LeftPage + 1;
         public bool IsTurning => direction != 0;
@@ -51,8 +52,9 @@ namespace Arcana.Books
                 return;
             }
 
+            bool isProcessingTest = gameObject.scene.path == "Assets/_ARCANA/Scenes/TestScenes/ProcessingTest.unity";
 #if UNITY_EDITOR
-            if (gameObject.scene.path == "Assets/_ARCANA/Scenes/TestScenes/ProcessingTest.unity")
+            if (isProcessingTest)
                 content = content.ForProcessingTest();
 #endif
             var station = GetComponentInParent<WorkshopScale>();
@@ -60,11 +62,12 @@ namespace Arcana.Books
             {
                 pot = station.GetComponentInChildren<Cauldron>(true);
                 if (pot != null) pot.Bind(content);
-                // ProcessingTest has an empty, scene-local inventory and no garden transfer yet.
-                foreach (var stock in FindObjectsByType<MaterialInventory>(FindObjectsSortMode.None))
-                    if (stock.gameObject.scene == gameObject.scene && content.testStock > 0)
-                        foreach (var item in content.materials)
-                            if (stock.GetCount(item.storageId) == 0) stock.TryAdd(item.storageId, content.testStock);
+                // Optional stock is reserved for the standalone processing test.
+                if (isProcessingTest && content.testStock > 0)
+                    foreach (var stock in FindObjectsByType<MaterialInventory>(FindObjectsSortMode.None))
+                        if (stock.gameObject.scene == gameObject.scene)
+                            foreach (var item in content.materials)
+                                if (stock.GetCount(item.storageId) == 0) stock.TryAdd(item.storageId, content.testStock);
             }
             sound = gameObject.AddComponent<AudioSource>();
             sound.playOnAwake = false;
@@ -94,6 +97,13 @@ namespace Arcana.Books
             verso = new PageSurface(pageAnchor, "Turning Back", paperShader, typeface, true);
             previous = PageTarget(left, true);
             next = PageTarget(right, false);
+        }
+
+        private void Start()
+        {
+            // The standalone processing test has no Shop wallet.
+            if (gameObject.scene.name == "ProcessingTest" && GameManager.Instance == null)
+                new GameObject("GameManager").AddComponent<GameManager>();
         }
 
         private XRSimpleInteractable PageTarget(PageSurface page, bool back)
@@ -213,6 +223,12 @@ namespace Arcana.Books
                     nextInput = Time.time + .28f;
                     if (content.chime != null) sound.PlayOneShot(content.chime, content.volume);
                     (back ? left : right).Spark();
+                }
+                else
+                {
+                    nextInput = Time.time + .28f;
+                    (back ? left : right).ShowUnlockError(GameManager.Instance == null ?
+                        "Wallet unavailable" : "Not enough coins!");
                 }
             }
             else if (action == 8) GoToPage(1);

@@ -1,4 +1,3 @@
-
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,91 +6,50 @@ public class DeliveryTray : MonoBehaviour
     [Header("Order System")]
     public OrderManager orderManager;
 
-    private HashSet<PotionItem> potions =
-        new HashSet<PotionItem>();
+    private readonly HashSet<Collider> overlaps = new HashSet<Collider>();
+    private int lastCount;
 
-    // ==================================
-    // POTION ENTER TRAY
-    // ==================================
+    private void OnTriggerEnter(Collider other) => Track(other);
 
-    private void OnTriggerEnter(Collider other)
+    // A bottle may become full or sealed while already overlapping the tray.
+    private void OnTriggerStay(Collider other) => Track(other);
+
+    private void Track(Collider other)
     {
-        PotionItem potion =
-            other.GetComponentInParent<PotionItem>();
-
-        if (potion == null)
-            return;
-
-        if (potions.Add(potion))
-        {
-            UpdateTray();
-            Debug.Log("Potion Added To Tray: " +
-                      potion.potionType);
-        }
+        if (other.GetComponentInParent<PotionItem>() != null)
+            overlaps.Add(other);
     }
 
-    // ==================================
-    // POTION EXIT TRAY
-    // ==================================
+    private void OnTriggerExit(Collider other) => overlaps.Remove(other);
 
-    private void OnTriggerExit(Collider other)
+    private void LateUpdate()
     {
-        PotionItem potion =
-            other.GetComponentInParent<PotionItem>();
-
-        if (potion == null)
-            return;
-
-        if (potions.Remove(potion))
-        {
-            UpdateTray();
-            Debug.Log("Potion Removed From Tray: " +
-                      potion.potionType);
-        }
-    }
-
-    // ==================================
-    // UPDATE TRAY
-    // ==================================
-
-    private void UpdateTray()
-    {
-        potions.RemoveWhere(p => p == null);
-
+        int count = GetPotionCount();
+        if (count == lastCount) return;
+        lastCount = count;
         if (orderManager != null)
             orderManager.UpdateDeliveryButton();
     }
 
-    // ==================================
-    // GET POTION COUNT
-    // ==================================
-
-    public int GetPotionCount()
-    {
-        potions.RemoveWhere(p => p == null);
-
-        return potions.Count;
-    }
-
-    // ==================================
-    // GET ALL POTIONS
-    // ==================================
+    public int GetPotionCount() => GetAllPotions().Count;
 
     public List<PotionItem> GetAllPotions()
     {
-        potions.RemoveWhere(p => p == null);
-
-        return new List<PotionItem>(potions);
+        overlaps.RemoveWhere(c => c == null || !c.enabled || !c.gameObject.activeInHierarchy);
+        var potions = new List<PotionItem>();
+        foreach (var collider in overlaps)
+        {
+            var potion = collider.GetComponentInParent<PotionItem>();
+            if (potion != null && potion.CanDeliver && !potions.Contains(potion))
+                potions.Add(potion);
+        }
+        return potions;
     }
-
-    // ==================================
-    // CLEAR TRAY
-    // ==================================
 
     public void ClearTray()
     {
-        potions.Clear();
-
+        overlaps.Clear();
+        lastCount = 0;
         if (orderManager != null)
             orderManager.UpdateDeliveryButton();
     }

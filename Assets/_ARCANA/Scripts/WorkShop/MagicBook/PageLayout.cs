@@ -81,9 +81,9 @@ namespace Arcana.Books
             Picture(0,page.image,480,known ? 870 : 826,size,size);
             if (!known)
             {
-                Label("Unlock Recipe",512,477,472,54);
-                Label("Study this page to reveal",480,301,752,41);
-                Label("the ingredients and method.",480,243,740,41);
+                Label($"Unlock - {MagicBookPages.UnlockCost} Coins",512,477,472,54);
+                Label(unlockFeedback ?? "Study this page to reveal",480,301,752,41);
+                Label(unlockFeedback == null ? "the ingredients and method." : "Earn coins by delivering potions.",480,243,740,41);
                 return;
             }
             if (page.liquidMask)

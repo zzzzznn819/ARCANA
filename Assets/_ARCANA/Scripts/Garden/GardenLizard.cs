@@ -664,6 +664,7 @@ public sealed class GardenLizard : MonoBehaviour
         var grab = tail.AddComponent<XRGrabInteractable>();
         grab.useDynamicAttach = true;
         grab.forceGravityOnDetach = true;
+        MaterialStorageSlot.BindHarvest(tail, "lizard_tail", tail.transform);
     }
 
     private static bool IsTip(BoneWeight weight, bool[] tailBones) =>

@@ -54,7 +54,10 @@ namespace Arcana.Brewing
             float travel = Mathf.SmoothStep(0,1,progress/.13f);
             float width = (.042f + .003f * Mathf.Sin(Time.time * 24)) * Mathf.Clamp01((1-progress)*10);
             stream.position = top - Vector3.up * (.5f * height * travel);
-            stream.localScale = new Vector3(width, height * travel * .5f, width);
+            // Height is measured in world metres; the stream mesh uses local scale.
+            float parentScale = Mathf.Max(.001f, Mathf.Abs(stream.parent.lossyScale.y));
+            stream.localScale = new Vector3(width, height * travel * .5f / parentScale, width);
+            float splashScale = Mathf.Abs(transform.lossyScale.x);
             for (int i = 0; i < droplets.Length; i++)
             {
                 var drop = droplets[i];
@@ -62,7 +65,7 @@ namespace Arcana.Brewing
                 float t = Mathf.Repeat(Time.time * 3.6f + .618f*i, 1);
                 float a = i * 2.4f;
                 drop.position = top - Vector3.up * height + new Vector3(
-                    Mathf.Cos(a)*.086f*t,.31f*t*(1-t),Mathf.Sin(a)*.086f*t);
+                    Mathf.Cos(a)*.086f*t,.31f*t*(1-t),Mathf.Sin(a)*.086f*t) * splashScale;
                 drop.localScale = Vector3.one * (.022f*(1-t));
             }
         }

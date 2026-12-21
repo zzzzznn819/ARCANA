@@ -544,14 +544,17 @@ MonoBehaviour:
   harvestSound: {fileID: 8300000, guid: 648f7cf416066f74c96b7f60f0b60111, type: 3}
   species:
   - label: "\u9EC3\u83C7"
+    storageItemId: mightcap
     model: {fileID: 7942081515717395019, guid: 39685573aece9a8448cd01f467eabbb9, type: 3}
     temperature: {x: 16, y: 22}
     humidity: {x: 60, y: 70}
   - label: "\u85CD\u83C7"
+    storageItemId: purifycap
     model: {fileID: 5400298094363522348, guid: 7e8b7dd987ab7ed4584a1c4a4ea178f1, type: 3}
     temperature: {x: 20, y: 24}
     humidity: {x: 65, y: 75}
   - label: "\u7D05\u83C7"
+    storageItemId: shroomveil
     model: {fileID: -6649761968217099266, guid: ade7726732f89dc4992d47f7d8a10153, type: 3}
     temperature: {x: 22, y: 28}
     humidity: {x: 75, y: 80}
@@ -3761,18 +3764,21 @@ MonoBehaviour:
   wateringSound: {fileID: 8300000, guid: bec19d7d5f898d64c9a62d85e0896137, type: 3}
   crops:
   - packet: {fileID: 4967077302820393734}
+    storageItemId: emberleaf
     stages:
     - {fileID: 919132149155446097, guid: f5ecc5e6bb665fd4d81837e6d9e55c11, type: 3}
     - {fileID: 919132149155446097, guid: 65816d6020716544cb69d95a6ec8f008, type: 3}
     - {fileID: 919132149155446097, guid: 5c3643c55f33c6646ae0c7e95d9c7c01, type: 3}
     waterRange: {x: 1.4, y: 2.2}
   - packet: {fileID: 6166729166786125409}
+    storageItemId: moonshade
     stages:
     - {fileID: 919132149155446097, guid: 66d677799fa64fd4b931979ec603b017, type: 3}
     - {fileID: 919132149155446097, guid: 09a6d2cbbbf31a247b460a0931f9cd3d, type: 3}
     - {fileID: 919132149155446097, guid: 5fe1aae156f420447a9970b72fbb07e2, type: 3}
     waterRange: {x: 2.15, y: 3.15}
   - packet: {fileID: 2235150045588000471}
+    storageItemId: verdant_herb
     stages:
     - {fileID: 919132149155446097, guid: 87f7b749a2f92534791607b9159a2527, type: 3}
     - {fileID: 919132149155446097, guid: 7725b0d02c3951d489f60a054f8b6ec9, type: 3}

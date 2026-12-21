@@ -41,6 +41,14 @@ public sealed class ProcessingHerb : MonoBehaviour
         renderers = visual != null ? visual.GetComponentsInChildren<Renderer>(true) : Array.Empty<Renderer>();
     }
 
+    internal void ConfigureHarvest(string id, Transform model, ProcessingHerb definition)
+    {
+        storageItemId = id;
+        cabinetOnly = definition.cabinetOnly;
+        visual = model;
+        renderers = model.GetComponentsInChildren<Renderer>(true);
+    }
+
     private void OnEnable()
     {
         grab.firstSelectEntered.AddListener(SavePickupPose);
@@ -196,7 +204,12 @@ public sealed class ProcessingHerb : MonoBehaviour
 
     public void HideVisual()
     {
-        if (visual != null)
+        if (visual == transform)
+        {
+            foreach (var renderer in renderers)
+                renderer.enabled = false;
+        }
+        else if (visual != null)
             visual.gameObject.SetActive(false);
     }
 

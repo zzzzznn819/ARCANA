@@ -72,9 +72,9 @@ internal static class InstallMushroomGreenhouse
                 var model = item.FindPropertyRelative("model").objectReferenceValue;
                 switch (System.IO.Path.GetFileNameWithoutExtension(AssetDatabase.GetAssetPath(model)))
                 {
-                    case "mushroom_cibarius_3": SetSpecies(item, "黃菇", 16, 22, 60, 70); break;
-                    case "mushroom_magic_2": SetSpecies(item, "藍菇", 20, 24, 65, 75); break;
-                    case "mushroom_red_spotted_3": SetSpecies(item, "紅菇", 22, 28, 75, 80); break;
+                    case "mushroom_cibarius_3": item.FindPropertyRelative("storageItemId").stringValue = "mightcap"; SetSpecies(item, "黃菇", 16, 22, 60, 70); break;
+                    case "mushroom_magic_2": item.FindPropertyRelative("storageItemId").stringValue = "purifycap"; SetSpecies(item, "藍菇", 20, 24, 65, 75); break;
+                    case "mushroom_red_spotted_3": item.FindPropertyRelative("storageItemId").stringValue = "shroomveil"; SetSpecies(item, "紅菇", 22, 28, 75, 80); break;
                 }
             }
             fields.FindProperty("growthSeconds").floatValue = 10f;
@@ -103,9 +103,9 @@ internal static class InstallMushroomGreenhouse
             throw new InvalidOperationException("No logs found under GardenHouse/woods.");
         var mushroomTypes = new[]
         {
-            MakeSpecies("黃菇", "mushroom_cibarius_3", 16, 22, 60, 70),
-            MakeSpecies("藍菇", "mushroom_magic_2", 20, 24, 65, 75),
-            MakeSpecies("紅菇", "mushroom_red_spotted_3", 22, 28, 75, 80)
+            MakeSpecies("黃菇", "mushroom_cibarius_3", "mightcap", 16, 22, 60, 70),
+            MakeSpecies("藍菇", "mushroom_magic_2", "purifycap", 20, 24, 65, 75),
+            MakeSpecies("紅菇", "mushroom_red_spotted_3", "shroomveil", 22, 28, 75, 80)
         };
         var shed = house.Cast<Transform>().Single(t => t.name.StartsWith("Mushroom_Grow_Shed", StringComparison.Ordinal));
         var shedBounds = BoundsOf(shed);
@@ -155,14 +155,14 @@ internal static class InstallMushroomGreenhouse
         Debug.Log("Mushroom greenhouse installed: " + beds.Length + " logs, three species, two XR dials, screen at " + console.position.ToString("F2") + ".");
     }
 
-    private static MushroomGreenhouse.Species MakeSpecies(string label, string model, int lo, int hi, int dry, int wet)
+    private static MushroomGreenhouse.Species MakeSpecies(string label, string model, string storageId, int lo, int hi, int dry, int wet)
     {
         var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Models + model + ".glb");
         if (!asset || !asset.GetComponentInChildren<Renderer>())
             throw new InvalidOperationException("Missing mushroom mesh: " + model);
         return new MushroomGreenhouse.Species
         {
-            label = label, model = asset, temperature = new Vector2(lo, hi), humidity = new Vector2(dry, wet)
+            label = label, storageItemId = storageId, model = asset, temperature = new Vector2(lo, hi), humidity = new Vector2(dry, wet)
         };
     }
 

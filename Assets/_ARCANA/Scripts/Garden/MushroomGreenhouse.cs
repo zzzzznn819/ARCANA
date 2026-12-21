@@ -8,6 +8,7 @@ public sealed class MushroomGreenhouse : MonoBehaviour
     public sealed class Species
     {
         public string label;
+        public string storageItemId;
         public GameObject model;
         public Vector2 temperature;
         public Vector2 humidity;
@@ -281,6 +282,7 @@ public sealed class MushroomGreenhouse : MonoBehaviour
         grab.useDynamicAttach = true;
         grab.forceGravityOnDetach = true;
         grab.throwVelocityScale = 1f;
+        MaterialStorageSlot.BindHarvest(crop, kind.storageItemId, visual.transform);
         grab.selectEntered.AddListener(_ =>
         {
             if (bed.crop != crop) return;

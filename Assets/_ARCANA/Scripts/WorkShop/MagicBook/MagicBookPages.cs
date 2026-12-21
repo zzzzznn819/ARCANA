@@ -68,6 +68,7 @@ namespace Arcana.Books
                   p.recipe.Kind == PotionKind.Special && Array.IndexOf(p.recipe.ingredientIDs, chapter == 4 ? "lizard_tail" : "spider_web") >= 0));
         }
 
+        public const int UnlockCost = 15;
         private const string Prefix = "ARCANA.Book.Recipes.v1.";
         internal bool IsTestCopy { get; private set; }
         private static readonly HashSet<string> processingUnlocks = new();
@@ -93,6 +94,7 @@ namespace Arcana.Books
         public bool Unlock(Page page)
         {
             if (page == null || !page.IsRecipe || Known(page.recipe) || !pages.Contains(page)) return false;
+            if (GameManager.Instance == null || !GameManager.Instance.SpendCoins(UnlockCost)) return false;
             if (IsTestCopy)
                 processingUnlocks.Add(page.recipe.PotionID);
             else

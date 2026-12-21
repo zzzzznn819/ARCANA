@@ -51,6 +51,38 @@ public sealed class MaterialStorageSlot : XRSimpleInteractable
         base.OnDisable();
     }
 
+    // Garden harvests retain their originals; use the matching cabinet material definition.
+    internal static void BindHarvest(GameObject item, string id, Transform model)
+    {
+        foreach (var slot in slots)
+        {
+            if (slot.gameObject.scene != item.scene || slot.itemId != id || slot.ingredientPrefab == null)
+                continue;
+            var definition = slot.ingredientPrefab.GetComponent<ProcessingHerb>();
+            if (definition == null) return;
+            if (!item.TryGetComponent<BoxCollider>(out _))
+            {
+                // Use the existing bounds when the Garden model owns child colliders.
+                var bounds = HerbGarden.BoundsOf(model.gameObject);
+                var box = item.AddComponent<BoxCollider>();
+                box.center = item.transform.InverseTransformPoint(bounds.center);
+                Vector3 scale = item.transform.lossyScale;
+                box.size = new Vector3(bounds.size.x / Mathf.Abs(scale.x),
+                    bounds.size.y / Mathf.Abs(scale.y), bounds.size.z / Mathf.Abs(scale.z));
+            }
+            if (!item.TryGetComponent<ProcessingHerb>(out var ingredient))
+                ingredient = item.AddComponent<ProcessingHerb>();
+            ingredient.ConfigureHarvest(id, model, definition);
+            if (slot.ingredientPrefab.TryGetComponent<B1Ingredient>(out var processingDefinition))
+            {
+                if (!item.TryGetComponent<B1Ingredient>(out var processing))
+                    processing = item.AddComponent<B1Ingredient>();
+                processing.CopyDefinition(processingDefinition);
+            }
+            return;
+        }
+    }
+
     public static ReleaseResult ReceiveReleased(ProcessingHerb ingredient, Vector3 center)
     {
         var target = FindDepositSlot(ingredient.gameObject.scene, center);

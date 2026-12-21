@@ -236,6 +236,7 @@ public sealed class GreenhouseSpider : MonoBehaviour
         grab.useDynamicAttach = true;
         grab.forceGravityOnDetach = true;
         grab.movementType = XRBaseInteractable.MovementType.Kinematic;
+        MaterialStorageSlot.BindHarvest(web, "spider_web", model);
 
         if (wasFull)
         {

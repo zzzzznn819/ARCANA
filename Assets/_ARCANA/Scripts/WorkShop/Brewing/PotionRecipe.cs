@@ -31,5 +31,18 @@ public class PotionRecipe
 
     // The original recipe assets use the finished prefab as the identifier.
     public string PotionID => !string.IsNullOrEmpty(id) ? id : potionPrefab != null ? potionPrefab.name : string.Empty;
+    public bool TryGetShopPotionType(out PotionType type)
+    {
+        string key = PotionID.Trim();
+        switch (key)
+        {
+            case "AntidotePotion": key = "antidote_potion"; break;
+            case "SupremeAntidote": key = "supreme_antidote_potion"; break;
+            case "Venom Absorption Potion": key = "venom_absorption_potion"; break;
+            case "silk_bandage_potion": key = "spider_silk_bandage_potion"; break;
+        }
+        return Enum.TryParse(key, out type) && Enum.IsDefined(typeof(PotionType), type);
+    }
+
     public PotionKind Kind => ingredientIDs.Length == 3 ? PotionKind.Special : PotionKind.Normal;
 }
