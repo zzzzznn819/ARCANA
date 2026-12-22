@@ -30,7 +30,13 @@ public class QueueManager : MonoBehaviour
     private Dictionary<CustomerController, Transform> assignedQueuePoints =
         new Dictionary<CustomerController, Transform>();
 
-    private bool queueStarted = false;
+    public enum ShopState { Ready, Open, Closing, Closed }
+
+    public ShopState State { get; private set; }
+    public bool IsOpen => State == ShopState.Open;
+    public bool IsClosing => State == ShopState.Closing;
+    public int CompletedOrders { get; private set; }
+    public event System.Action ShopStateChanged;
 
     // 記錄第一位客人是否已經開始過移動
     private bool hasStartedFirstCustomer = false;
@@ -55,7 +61,7 @@ public class QueueManager : MonoBehaviour
 
     public void StartQueue()
     {
-        if (queueStarted)
+        if (IsOpen || IsClosing)
             return;
 
         if (sceneCustomers == null ||
@@ -120,9 +126,11 @@ public class QueueManager : MonoBehaviour
         if (customers.Count == 0)
             return;
 
-        queueStarted = true;
-
+        CompletedOrders = 0;
+        orderManager.OpenShop();
+        State = ShopState.Open;
         UpdateQueue();
+        ShopStateChanged?.Invoke();
 
         Debug.Log("Customer Queue Started!");
     }
@@ -133,6 +141,7 @@ public class QueueManager : MonoBehaviour
 
     private void UpdateQueue()
     {
+        if (!IsOpen) return;
         customers.RemoveAll(customer => customer == null);
 
         if (customers.Count == 0)
@@ -201,7 +210,7 @@ public class QueueManager : MonoBehaviour
 
     public void CustomerArrived(CustomerController customer)
     {
-        if (customer == null)
+        if (!IsOpen || customer == null)
             return;
 
         if (GetFrontCustomer() != customer)
@@ -227,6 +236,14 @@ public class QueueManager : MonoBehaviour
     {
         if (customer == null)
             return;
+
+        if (IsClosing)
+        {
+            customers.Remove(customer);
+            assignedQueuePoints.Remove(customer);
+            customer.gameObject.SetActive(false);
+            return;
+        }
 
         if (!customers.Contains(customer))
             return;
@@ -266,8 +283,49 @@ public class QueueManager : MonoBehaviour
     // GET FRONT CUSTOMER
     // ==================================
 
+    public void NotifyOrderCompleted(CustomerController customer)
+    {
+        if (!IsOpen || customer == null || GetFrontCustomer() != customer)
+            return;
+
+        CompletedOrders++;
+        if (CompletedOrders == 1) ShopStateChanged?.Invoke();
+    }
+
+    public bool TryCloseShop()
+    {
+        if (!IsOpen || CompletedOrders == 0)
+            return false;
+
+        State = ShopState.Closing;
+        currentFrontCustomer = null;
+        assignedQueuePoints.Clear();
+
+        orderManager.CloseShop();
+        foreach (CustomerController customer in customers)
+        {
+            if (customer != null && customer.gameObject.activeInHierarchy)
+                customer.LeaveShop();
+        }
+
+        ShopStateChanged?.Invoke();
+        return true;
+    }
+
+    private void LateUpdate()
+    {
+        if (!IsClosing) return;
+
+        customers.RemoveAll(customer => customer == null || !customer.gameObject.activeInHierarchy);
+        if (customers.Count > 0) return;
+
+        State = ShopState.Closed;
+        ShopStateChanged?.Invoke();
+    }
+
     public CustomerController GetFrontCustomer()
     {
+        if (!IsOpen) return null;
         customers.RemoveAll(customer => customer == null);
 
         if (customers.Count == 0)

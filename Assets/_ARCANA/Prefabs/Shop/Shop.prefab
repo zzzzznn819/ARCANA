@@ -5949,6 +5949,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   paperInteractable: {fileID: 4121685583767203527}
   orderManager: {fileID: 6097393541831574619}
+  outlineMaterial: {fileID: 2100000, guid: 9556bac52c5b4b76ad2a64880457911c, type: 2}
 --- !u!65 &8745220815099700933
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -6597,6 +6598,7 @@ MonoBehaviour:
   bellInteractable: {fileID: 8947849074782731884}
   bellAudio: {fileID: 2260638878428471948}
   queueManager: {fileID: 4725647299196297336}
+  outlineMaterial: {fileID: 2100000, guid: 9556bac52c5b4b76ad2a64880457911c, type: 2}
   notificationUI: {fileID: 0}
   notificationText: {fileID: 0}
   notificationDuration: 3
@@ -6853,6 +6855,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   orderManager: {fileID: 6097393541831574619}
+  outlineMaterial: {fileID: 2100000, guid: 9556bac52c5b4b76ad2a64880457911c, type: 2}
 --- !u!82 &5914651507399875564
 AudioSource:
   m_ObjectHideFlags: 0

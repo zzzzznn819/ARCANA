@@ -1,10 +1,48 @@
 using System.Collections.Generic;
+using Arcana.Brewing;
 using UnityEngine;
 
 public class DeliveryTray : MonoBehaviour
 {
     [Header("Order System")]
     public OrderManager orderManager;
+    [SerializeField] private Material outlineMaterial;
+
+    private static readonly Color OutlineColor = new Color(1f, .76f, .28f, 1f);
+    private ProcessingGuideOutline outline;
+
+    private void UpdateHighlight()
+    {
+        if (outlineMaterial == null || orderManager == null)
+        {
+            ClearHighlight();
+            return;
+        }
+        foreach (var bottle in BottleContents.Filled)
+        {
+            if (bottle == null || bottle.gameObject.scene != gameObject.scene ||
+                !bottle.TryGetComponent<PotionItem>(out var potion) ||
+                !orderManager.MatchesActiveOrder(potion.potionType))
+                continue;
+
+            if (outline == null)
+            {
+                outline = new ProcessingGuideOutline(gameObject, outlineMaterial, null);
+                outline.Apply(OutlineColor, .0025f, 1f);
+            }
+            return;
+        }
+
+        ClearHighlight();
+    }
+
+    private void OnDisable() => ClearHighlight();
+
+    private void ClearHighlight()
+    {
+        outline?.Dispose();
+        outline = null;
+    }
 
     private readonly HashSet<Collider> overlaps = new HashSet<Collider>();
     private int lastCount;
@@ -24,6 +62,7 @@ public class DeliveryTray : MonoBehaviour
 
     private void LateUpdate()
     {
+        UpdateHighlight();
         int count = GetPotionCount();
         if (count == lastCount) return;
         lastCount = count;

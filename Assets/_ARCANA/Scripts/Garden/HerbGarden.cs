@@ -36,6 +36,8 @@ public sealed class HerbGarden : MonoBehaviour
     [SerializeField] private Plot[] plots;
     [SerializeField] private GameObject wateringCan;
     [SerializeField] private Transform nozzle;
+    [SerializeField] private Collider[] toolShelves;
+    [SerializeField] private Collider toolFloor;
     [SerializeField, Min(.1f)] private float growthSeconds = 15f;
     [SerializeField, Min(.1f)] private float waterPerSecond = 1f;
     [SerializeField, Range(0, 90)] private float tiltDegrees = 40f;
@@ -49,6 +51,18 @@ public sealed class HerbGarden : MonoBehaviour
     [SerializeField] private AudioClip wateringSound;
     private AudioSource wateringAudio;
     private XRGrabInteractable canGrab;
+    private readonly List<ToolHome> toolHomes = new List<ToolHome>();
+
+    private sealed class ToolHome
+    {
+        public XRGrabInteractable grab;
+        public Rigidbody body;
+        public Vector3 position;
+        public Quaternion rotation;
+        public Vector3 localScale;
+        public int releaseFrame = -1;
+        public bool returnRequested;
+    }
     private LineRenderer waterLine;
     private ParticleSystem droplets;
     private ParticleSystem splashes;
@@ -77,10 +91,10 @@ public sealed class HerbGarden : MonoBehaviour
 
         foreach (var kind in crops)
         {
-            var grab = MakeGrabbable(kind.packet);
+            var grab = MakeToolGrabbable(kind.packet);
             grab.activated.AddListener(args => TrySow(kind, grab, args));
         }
-        canGrab = MakeGrabbable(wateringCan);
+        canGrab = MakeToolGrabbable(wateringCan);
         BuildWaterEffect();
         if (wateringSound)
         {
@@ -517,6 +531,80 @@ public sealed class HerbGarden : MonoBehaviour
             best = hit.distance;
         }
         return nearest.collider;
+    }
+
+    // Only the reusable seed packets and watering can receive shelf return behavior.
+    private XRGrabInteractable MakeToolGrabbable(GameObject obj)
+    {
+        var grab = MakeGrabbable(obj);
+        if (toolShelves == null || toolShelves.Length == 0)
+            return grab;
+
+        var body = obj.GetComponent<Rigidbody>();
+        grab.movementType = XRBaseInteractable.MovementType.VelocityTracking;
+        body.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+        body.interpolation = RigidbodyInterpolation.Interpolate;
+        var home = new ToolHome
+        {
+            grab = grab,
+            body = body,
+            position = obj.transform.position,
+            rotation = obj.transform.rotation,
+            localScale = obj.transform.localScale
+        };
+        toolHomes.Add(home);
+        grab.selectEntered.AddListener(_ => home.returnRequested = false);
+        grab.selectExited.AddListener(_ =>
+        {
+            home.releaseFrame = Time.frameCount;
+            home.returnRequested = AboveToolShelf(obj.transform.position) ||
+                AboveToolShelf(body.position) || AboveToolShelf(body.worldCenterOfMass);
+        });
+        return grab;
+    }
+
+    private void FixedUpdate()
+    {
+        foreach (var home in toolHomes)
+        {
+            if (!home.grab || !home.body || home.grab.isSelected ||
+                Time.frameCount <= home.releaseFrame)
+                continue;
+            if (!home.returnRequested && home.body.constraints == RigidbodyConstraints.FreezeAll)
+                continue;
+
+            var position = home.body.position;
+            bool lostBelowFloor = toolFloor && position.y < toolFloor.bounds.min.y - .2f;
+            if (!home.returnRequested && !lostBelowFloor &&
+                !AboveToolShelf(position) && !AboveToolShelf(home.body.worldCenterOfMass))
+                continue;
+
+            home.returnRequested = false;
+            home.body.velocity = Vector3.zero;
+            home.body.angularVelocity = Vector3.zero;
+            home.body.transform.localScale = home.localScale;
+            home.body.transform.SetPositionAndRotation(home.position, home.rotation);
+            home.body.position = home.position;
+            home.body.rotation = home.rotation;
+            home.body.constraints = RigidbodyConstraints.FreezeAll;
+            Physics.SyncTransforms();
+            home.body.Sleep();
+        }
+    }
+
+    private bool AboveToolShelf(Vector3 center)
+    {
+        foreach (var shelf in toolShelves)
+        {
+            if (!shelf || !shelf.enabled || !shelf.gameObject.activeInHierarchy) continue;
+            var bounds = shelf.bounds;
+            if (center.y < bounds.max.y - .08f || center.y > bounds.max.y + .85f)
+                continue;
+            if (center.x >= bounds.min.x - .10f && center.x <= bounds.max.x + .10f &&
+                center.z >= bounds.min.z - .10f && center.z <= bounds.max.z + .10f)
+                return true;
+        }
+        return false;
     }
 
     private static XRGrabInteractable MakeGrabbable(GameObject obj)

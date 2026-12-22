@@ -2407,7 +2407,7 @@ MonoBehaviour:
   effectSource: {fileID: 57807292}
   stirringSource: {fileID: 1973868466}
   splashClip: {fileID: 8300000, guid: 73de85a0bcec00b4aae3bb04ea15e755, type: 3}
-  stirringClip: {fileID: 8300000, guid: fd269af718c521d4781f613b47e0aa0d, type: 3}
+  stirringClip: {fileID: 8300000, guid: c6f573806bbd449ea8cde59285cc701a, type: 3}
   chimeClip: {fileID: 8300000, guid: 0cf5a2a00e571c44ba3d5cb59726154b, type: 3}
 --- !u!4 &1460826124
 Transform:

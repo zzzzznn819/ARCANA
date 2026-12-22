@@ -26,6 +26,8 @@ namespace Arcana.Brewing
         internal enum Cue { None, WrongKind, Open, Center, Lower, Retry, Lift, Filled }
         private static readonly List<BottleContents> held = new();
         internal static IReadOnlyList<BottleContents> Held => held;
+        private static readonly HashSet<BottleContents> filled = new();
+        internal static IEnumerable<BottleContents> Filled => filled;
 
         private const float SurfaceTolerance = 0.005f;
         // Allow the mouth to drift from the stirring radius to the visible rim.
@@ -45,10 +47,12 @@ namespace Arcana.Brewing
             bottle.selectEntered.AddListener(OnGrab);
             bottle.selectExited.AddListener(OnRelease);
             if (bottle.isSelected) Track();
+            if (IsFull) filled.Add(this);
         }
 
         private void OnDisable()
         {
+            filled.Remove(this);
             bottle.selectEntered.RemoveListener(OnGrab);
             bottle.selectExited.RemoveListener(OnRelease);
             Untrack();
@@ -136,6 +140,7 @@ namespace Arcana.Brewing
             properties.SetColor("_Color", LiquidColor);
             contents.SetPropertyBlock(properties);
             contents.gameObject.SetActive(true);
+            if (IsFull && isActiveAndEnabled) filled.Add(this);
         }
     }
 }

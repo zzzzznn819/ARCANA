@@ -10,7 +10,32 @@ public class OrderPaper : MonoBehaviour
     [Header("Order System")]
     public OrderManager orderManager;
 
-    // ¨¾¤î­«½Æ¶}±Ò
+    [SerializeField] private Material outlineMaterial;
+
+    private static readonly Color OutlineColor = new Color(1f, .76f, .28f, 1f);
+    private ProcessingGuideOutline outline;
+
+    private void LateUpdate() => UpdateHighlight();
+
+    private void UpdateHighlight()
+    {
+        if (orderManager == null || !orderManager.HasUnreadOrder)
+        {
+            ClearHighlight();
+            return;
+        }
+
+        if (outline != null || outlineMaterial == null) return;
+        outline = new ProcessingGuideOutline(gameObject, outlineMaterial, null);
+        outline.Apply(OutlineColor, .0025f, 1f);
+    }
+
+    private void ClearHighlight()
+    {
+        outline?.Dispose();
+        outline = null;
+    }
+
     private void OnEnable()
     {
         if (paperInteractable != null)
@@ -21,6 +46,7 @@ public class OrderPaper : MonoBehaviour
 
     private void OnDisable()
     {
+        ClearHighlight();
         if (paperInteractable != null)
         {
             paperInteractable.selectEntered.RemoveListener(OnPaperPressed);
@@ -45,6 +71,7 @@ public class OrderPaper : MonoBehaviour
         if (orderManager != null)
         {
             orderManager.ToggleOrderPanel();
+            UpdateHighlight();
         }
         else
         {

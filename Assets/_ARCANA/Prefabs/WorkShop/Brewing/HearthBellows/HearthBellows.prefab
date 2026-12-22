@@ -9899,7 +9899,7 @@ MonoBehaviour:
   indicators:
   - {fileID: 4351781956789422570}
   - {fileID: 645373423943365698}
-  strokeSeconds: 0.54
+  strokeTravel: 0.18
   flames: {fileID: 5076397866344648315}
   sparks: {fileID: 2055060049891326921}
   firelight: {fileID: 2398795354445327564}

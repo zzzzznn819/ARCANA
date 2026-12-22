@@ -36,6 +36,12 @@ public class OrderManager : MonoBehaviour
     private bool hasActiveOrder = false;
     private bool isOrderPanelOpen = false;
     private bool isProcessingDelivery = false;
+    private bool shopClosed;
+
+    private bool hasReadOrder;
+
+    public bool HasUnreadOrder => hasActiveOrder && !hasReadOrder;
+    public bool MatchesActiveOrder(PotionType type) => hasActiveOrder && !isProcessingDelivery && currentPotion == type;
 
     // ==================================
     // START
@@ -102,6 +108,7 @@ public class OrderManager : MonoBehaviour
 
     public bool StartNewOrder(CustomerController customer)
     {
+        if (shopClosed) return false;
         if (customer == null)
         {
             Debug.LogWarning("Customer is missing!");
@@ -125,6 +132,7 @@ public class OrderManager : MonoBehaviour
 
     public bool StartNewOrder()
     {
+        if (shopClosed) return false;
         if (hasActiveOrder)
         {
             Debug.Log("Please complete the current order first!");
@@ -155,6 +163,7 @@ public class OrderManager : MonoBehaviour
         currentOrderQuantity = 1;
 
         hasActiveOrder = true;
+        hasReadOrder = false;
         isOrderPanelOpen = false;
         isProcessingDelivery = false;
 
@@ -193,6 +202,7 @@ public class OrderManager : MonoBehaviour
         }
 
         isOrderPanelOpen = !isOrderPanelOpen;
+        if (isOrderPanelOpen) hasReadOrder = true;
 
         if (orderPanel != null)
             orderPanel.SetActive(isOrderPanelOpen);
@@ -318,6 +328,8 @@ public class OrderManager : MonoBehaviour
         // «È¤HÂ÷¶}
         if (finishedCustomer != null)
         {
+            if (finishedCustomer.queueManager != null)
+                finishedCustomer.queueManager.NotifyOrderCompleted(finishedCustomer);
             finishedCustomer.LeaveShop();
         }
 
@@ -344,6 +356,34 @@ public class OrderManager : MonoBehaviour
     // ==================================
     // WARNING POPUP MESSAGE
     // ==================================
+
+    public void OpenShop()
+    {
+        shopClosed = false;
+        if (statusText != null) statusText.text = string.Empty;
+    }
+
+    public void CloseShop()
+    {
+        shopClosed = true;
+        hasActiveOrder = false;
+        isOrderPanelOpen = false;
+        isProcessingDelivery = false;
+        customerController = null;
+        currentOrderQuantity = 0;
+
+        if (orderPanel != null) orderPanel.SetActive(false);
+        if (confirmButton != null) confirmButton.gameObject.SetActive(false);
+        if (statusText != null) statusText.text = string.Empty;
+        if (orderItemText != null) orderItemText.text = string.Empty;
+        if (warningCoroutine != null)
+        {
+            StopCoroutine(warningCoroutine);
+            warningCoroutine = null;
+        }
+        if (warningPanel != null) warningPanel.SetActive(false);
+        if (deliveryTray != null) deliveryTray.ClearTray();
+    }
 
     private void ShowMessage(string message)
     {

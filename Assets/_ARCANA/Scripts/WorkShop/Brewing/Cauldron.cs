@@ -60,6 +60,8 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
     private readonly List<Rigidbody> restocked = new();
     private Vector3 previousBowl;
     private bool tracking;
+    private float stirVolume;
+    private float stirSoundUntil;
     private int displayedTenths;
 
     private BrewTap tap;
@@ -193,6 +195,7 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
 
     private void Awake()
     {
+        if (stirringSource != null) stirVolume = stirringSource.volume;
         tap = GetComponentInChildren<BrewTap>(true);
         Drawer = GetComponentInChildren<ClearingDrawer>(true);
         Bellows = GetComponentInChildren<HearthBellows>(true);
@@ -340,7 +343,7 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
         bool moving = State != BrewState.ReadyToBottle && IsStirring();
         liquid.Apply(ActiveColor, moving);
         if (moving) AdvanceStir();
-        SetStirringSound(moving && State == BrewState.Stirring);
+        UpdateStirringSound(moving && State == BrewState.Stirring);
         CheckBottles();
     }
 
@@ -349,18 +352,33 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
         if (effectSource != null && clip != null) effectSource.PlayOneShot(clip);
     }
 
-    private void SetStirringSound(bool moving)
+    private void UpdateStirringSound(bool moving)
     {
-        if (stirringSource == null) return;
-        if (!moving || stirringClip == null)
+        if (stirringSource == null || stirringClip == null) return;
+        if (moving)
         {
-            if (stirringSource.isPlaying) stirringSource.Stop();
-            return;
+            stirSoundUntil = Time.time + .28f;
+            if (!stirringSource.isPlaying)
+            {
+                stirringSource.clip = stirringClip;
+                stirringSource.loop = true;
+                stirringSource.volume = 0f;
+                stirringSource.Play();
+            }
         }
-        if (stirringSource.isPlaying) return;
-        stirringSource.clip = stirringClip;
-        stirringSource.loop = true;
-        stirringSource.Play();
+
+        if (!stirringSource.isPlaying) return;
+        bool audible = State == BrewState.Stirring && Time.time < stirSoundUntil;
+        float fadeSeconds = audible ? .12f : .25f;
+        stirringSource.volume = Mathf.MoveTowards(stirringSource.volume,
+            audible ? stirVolume : 0f, stirVolume * Time.deltaTime / fadeSeconds);
+        if (!audible && stirringSource.volume <= 0f) stirringSource.Stop();
+    }
+
+    private void StopStirringSound()
+    {
+        stirSoundUntil = 0f;
+        if (stirringSource != null && stirringSource.isPlaying) stirringSource.Stop();
     }
 
     private void ShowProgress(bool visible)
@@ -375,7 +393,7 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
     {
         ProcessingResultReceivers.Unregister(this);
         if (liquid != null) liquid.StopDrainSound();
-        SetStirringSound(false);
+        StopStirringSound();
         if (progressBar != null) progressBar.SetActive(false);
     }
 
@@ -463,6 +481,7 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
 
     private void MarkSpoiled()
     {
+        StopStirringSound();
         State = BrewState.Spoiled;
         NeedsPurge = true;
         status.text = sealedRecipe == null ? "Use purge pill" : "Unlock or purge";
@@ -487,7 +506,7 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
         tap?.StopFlow();
         Bellows?.ResetFire();
         ShowProgress(false);
-        SetStirringSound(false);
+        StopStirringSound();
         if (liquid.IsVisible) liquid.BeginEmptying();
         status.text = bottle == null ? "Purging..." : "Draining...";
     }
@@ -522,7 +541,7 @@ public class Cauldron : MonoBehaviour, IProcessingResultReceiver
         tracking = false;
         StirSeconds = 0f;
         displayedTenths = -1;
-        SetStirringSound(false);
+        StopStirringSound();
         ShowProgress(false);
         liquid.Hide();
         status.text = "Add ingredients";

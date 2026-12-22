@@ -11,7 +11,7 @@ namespace Arcana.Brewing
         [SerializeField] private Transform lever, handle;
         [SerializeField] private SkinnedMeshRenderer leather;
         [SerializeField] private GameObject[] indicators;
-        [SerializeField, Min(.25f)] private float strokeSeconds = .54f;
+        [SerializeField, Min(.05f)] private float strokeTravel = .18f;
 
         [Header("Hearth")]
         [SerializeField] private Transform flames;
@@ -21,9 +21,10 @@ namespace Arcana.Brewing
 
         private Cauldron pot;
         private Collider target;
-        private float elapsed;
-        private bool pressing, counted;
-        private XRDirectInteractor raisedHand;
+        private XRBaseControllerInteractor hand;
+        private float raisedHeight;
+        private float compression;
+        private bool strokeReady;
         public int Strokes { get; private set; }
         public bool Stoked => Strokes >= 2;
         public Vector3 PressPoint => handle.position;
@@ -35,83 +36,74 @@ namespace Arcana.Brewing
             target.enabled = false;
         }
 
-        private void OnEnable() => press.selectEntered.AddListener(Select);
+        private void OnEnable()
+        {
+            press.selectEntered.AddListener(GrabHandle);
+            press.selectExited.AddListener(ReleaseHandle);
+        }
+
         private void OnDisable()
         {
-            press.selectEntered.RemoveListener(Select);
+            press.selectEntered.RemoveListener(GrabHandle);
+            press.selectExited.RemoveListener(ReleaseHandle);
             target.enabled = false;
-            raisedHand = null;
+            hand = null;
+            compression = 0f;
+            PoseLever(0f);
         }
 
-        private void Select(SelectEnterEventArgs args)
+        private void GrabHandle(SelectEnterEventArgs args)
         {
-            if (args.interactorObject is XRBaseControllerInteractor hand && hand.xrController != null &&
-                hand.xrController.selectInteractionState.activatedThisFrame)
-                BeginStroke();
+            if (hand != null || !target.enabled ||
+                args.interactorObject is not XRBaseControllerInteractor controller ||
+                controller.xrController == null)
+                return;
+
+            hand = controller;
+            raisedHeight = ControllerHeight();
+            strokeReady = compression <= .2f;
         }
 
-        private void BeginStroke()
+        private void ReleaseHandle(SelectExitEventArgs args)
         {
-            if (pressing || !pot.isActiveAndEnabled || !pot.NeedsBellows || Stoked) return;
-            raisedHand = null;
-            pressing = true;
-            counted = false;
-            elapsed = 0;
+            if (ReferenceEquals(args.interactorObject, hand))
+                hand = null;
+        }
+
+        // Use tracking height so walking or teleporting does not pump the handle.
+        private float ControllerHeight() => hand.xrController.transform.localPosition.y;
+
+        private void UpdateCompression()
+        {
+            float height = ControllerHeight();
+            raisedHeight = Mathf.Max(raisedHeight, height);
+            compression = Mathf.Clamp01((raisedHeight - height) / strokeTravel);
+            if (compression <= .2f) strokeReady = true;
+            if (!strokeReady || compression < .85f) return;
+
+            strokeReady = false;
+            indicators[Strokes].SetActive(true);
+            Strokes++;
             if (puff != null) puff.Play();
-        }
-
-        private void ReadInput()
-        {
-            XRDirectInteractor near = null;
-            foreach (var hover in press.interactorsHovering)
-            {
-                if (!(hover is XRBaseControllerInteractor hand) || hand.hasSelection ||
-                    hand.xrController == null) continue;
-                if (hand.xrController.activateInteractionState.activatedThisFrame)
-                {
-                    BeginStroke();
-                    return;
-                }
-                // A bare tracked controller can also press down through the handle.
-                if (hand is XRDirectInteractor direct)
-                {
-                    float height = direct.transform.position.y - PressPoint.y;
-                    if (height > .055f) near = direct;
-                    else if (direct == raisedHand)
-                    {
-                        if (height < -.015f) { BeginStroke(); return; }
-                        near = direct;
-                    }
-                }
-            }
-            raisedHand = near;
+            flames.gameObject.SetActive(true);
+            firelight.enabled = true;
+            if (!sparks.isPlaying) sparks.Play();
+            sparks.Emit(Stoked ? 38 : 20);
+            pot.BellowsPressed();
         }
 
         private void LateUpdate()
         {
-            // Keep the adjacent bottle cabinet reachable when the fire is not being stoked.
-            bool available = pot.isActiveAndEnabled && pot.NeedsBellows;
+            bool available = pot.isActiveAndEnabled && pot.NeedsBellows && !Stoked;
             if (target.enabled != available) target.enabled = available;
-            if (!pot.isActiveAndEnabled) return;
-            if (pot.NeedsBellows && !pressing) ReadInput();
-            if (pressing)
+            if (available && hand != null && hand.xrController != null)
+                UpdateCompression();
+            else
             {
-                elapsed += Time.deltaTime;
-                float t = Mathf.Clamp01(elapsed / Mathf.Max(.25f, strokeSeconds));
-                PoseLever(Mathf.SmoothStep(0, 1, t < .4f ? t / .4f : (1 - t) / .6f));
-                if (!counted && t >= .4f && pot.NeedsBellows)
-                {
-                    counted = true;
-                    indicators[Strokes].SetActive(true);
-                    Strokes++;
-                    flames.gameObject.SetActive(true);
-                    firelight.enabled = true;
-                    if (!sparks.isPlaying) sparks.Play();
-                    sparks.Emit(Stoked ? 38 : 20);
-                    pot.BellowsPressed();
-                }
-                if (t >= 1) pressing = false;
+                hand = null;
+                compression = Mathf.MoveTowards(compression, 0f, 5f * Time.deltaTime);
             }
+            PoseLever(compression);
 
             if (Strokes == 0) return;
             float flicker = Mathf.PerlinNoise(3.6f * Time.time, 1.7f);
@@ -127,8 +119,9 @@ namespace Arcana.Brewing
 
         public void ResetFire()
         {
-            pressing = false;
-            raisedHand = null;
+            hand = null;
+            compression = 0f;
+            strokeReady = false;
             Strokes = 0;
             PoseLever(0);
             foreach (var indicator in indicators) indicator.SetActive(false);
