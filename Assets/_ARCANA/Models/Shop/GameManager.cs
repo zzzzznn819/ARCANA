@@ -36,7 +36,7 @@ public class GameManager : MonoBehaviour
     // Player Coins
     // =========================
 
-    private int coins = 50;
+    private int coins;
 
     // =========================
     // Inventory
